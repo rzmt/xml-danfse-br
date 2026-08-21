@@ -71,7 +71,7 @@ public final class NfseXmlReader {
                 ibsCbs(ibsCbsNfse, ibsCbsDps, valoresNfse, valoresDps, tribFed),
                 valores(valoresNfse, valoresDps),
                 totaisTributos(totTrib),
-                informacoesComplementares(infNfse, dps, serv, valoresNfse)
+                informacoesComplementares(infNfse, dps, serv, valoresNfse, ibsCbsDps)
             );
         } catch (DanfseException exception) {
             throw exception;
@@ -323,16 +323,21 @@ public final class NfseXmlReader {
      * Inf. A. T. Mun.), separadas por pipes. A linha obrigatoria dos Totais Aproximados dos
      * Tributos e montada na renderizacao a partir de {@link Danfse#totaisTributos()}.
      */
-    private static String informacoesComplementares(Element infNfse, Element dps, Element serv, Element valoresNfse) {
+    private static String informacoesComplementares(Element infNfse, Element dps, Element serv,
+            Element valoresNfse, Element ibsCbsDps) {
         Element infoCompl = firstByLocalName(serv, "infoCompl");
         Element subst = child(dps, "subst");
         Element obra = firstByLocalName(serv, "obra");
+        // O bloco imovel fica em infDPS/IBSCBS/imovel, irmao de serv: a busca com escopo em serv
+        // alcanca apenas a inscricao do bloco obra (serv/obra).
+        Element imovel = child(ibsCbsDps, "imovel");
         List<String> partes = new ArrayList<>();
         add(partes, null, primeiroNaoVazio(childText(infoCompl, "xInfComp"), childText(dps, "xInfComp")));
         add(partes, "NFS-e Subst.: ", childText(subst, "chSubstda"));
         add(partes, "Doc. Ref.: ", text(infoCompl, "docRef"));
         add(partes, "Cod. Obra: ", primeiroNaoVazio(childText(obra, "cObra"), text(serv, "cObra")));
-        add(partes, "Insc. Imob.: ", text(serv, "inscImobFisc"));
+        add(partes, "Insc. Imob.: ",
+            primeiroNaoVazio(text(serv, "inscImobFisc"), childText(imovel, "inscImobFisc")));
         add(partes, "Cod. Evt.: ", text(serv, "idAtvEvt"));
         add(partes, "Doc. Tec.: ", text(infoCompl, "idDocTec"));
         add(partes, "Inf. A. T. Mun.: ", childText(valoresNfse, "xOutInf"));

@@ -2,6 +2,7 @@ package br.com.xmldanfse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -107,6 +108,29 @@ class NfseXmlReaderTest {
             .replace("<tpAmb>2</tpAmb>", "<tpAmb>1</tpAmb>"); // ambGer permanece 2
         assertFalse(NfseXmlReader.read(prod).homologacao(),
             "producao (tpAmb=1) nao pode ser homologacao mesmo com ambGer=2");
+    }
+
+    @Test
+    void leInscricaoImobiliariaDoBlocoImovel() throws Exception {
+        // NT 008, item 2.4.5: o caminho oficial do campo e NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/,
+        // irmao de serv. A Nota 8 exige o prefixo "Insc. Imob.: ".
+        String xml = xmlExemplo().replace("</infDPS>",
+            "<IBSCBS><imovel><inscImobFisc>987654321</inscImobFisc></imovel></IBSCBS></infDPS>");
+        String info = NfseXmlReader.read(xml).informacoesComplementares();
+        assertNotNull(info, "com imovel preenchido as informacoes complementares nao podem ser nulas");
+        assertTrue(info.contains("Insc. Imob.: 987654321"),
+            "esperado o prefixo da Nota 8 para o bloco imovel; veio: " + info);
+    }
+
+    @Test
+    void mantemInscricaoImobiliariaDoBlocoObra() throws Exception {
+        // O mesmo campo existe em serv/obra (TCInfoObra no leiaute); nao pode regredir.
+        String xml = xmlExemplo().replace("</serv>",
+            "<obra><inscImobFisc>111222333</inscImobFisc></obra></serv>");
+        String info = NfseXmlReader.read(xml).informacoesComplementares();
+        assertNotNull(info);
+        assertTrue(info.contains("Insc. Imob.: 111222333"),
+            "inscricao imobiliaria do bloco obra; veio: " + info);
     }
 
     @Test
