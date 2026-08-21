@@ -134,6 +134,32 @@ class NfseXmlReaderTest {
     }
 
     @Test
+    void leNumeroDoPedidoEItensDoPedido() throws Exception {
+        // NT 008, item 2.4.5: a ordem obrigatoria inclui "Núm. Ped.:" (serv/infoCompl/xPed) e
+        // "Item Ped.:" (serv/infoCompl/gItemPed/xItemPed, que o leiaute permite repetir ate 99x).
+        String xml = xmlExemplo().replace("</serv>",
+            "<infoCompl><xPed>PED-2026-001</xPed>"
+            + "<gItemPed><xItemPed>10</xItemPed><xItemPed>20</xItemPed></gItemPed>"
+            + "</infoCompl></serv>");
+        String info = NfseXmlReader.read(xml).informacoesComplementares();
+        assertNotNull(info, "informacoes complementares nao podem ser nulas com pedido preenchido");
+        assertTrue(info.contains("Núm. Ped.: PED-2026-001"), "numero do pedido; veio: " + info);
+        assertTrue(info.contains("Item Ped.: 10, 20"), "itens do pedido concatenados; veio: " + info);
+    }
+
+    @Test
+    void ordemDasInformacoesComplementaresSegueONt008() throws Exception {
+        // A NT fixa a ordem: Inf. Cont.; NFS-e Subst.; Doc. Ref.; Cod. Obra; Insc. Imob.;
+        // Cod. Evt.; Doc. Tec.; Núm. Ped.; Item Ped.; Inf. A. T. Mun.
+        String xml = xmlExemplo().replace("</serv>",
+            "<infoCompl><idDocTec>DOC-1</idDocTec><xPed>PED-1</xPed>"
+            + "<gItemPed><xItemPed>7</xItemPed></gItemPed></infoCompl></serv>");
+        String info = NfseXmlReader.read(xml).informacoesComplementares();
+        assertTrue(info.indexOf("Doc. Tec.:") < info.indexOf("Núm. Ped.:"), "veio: " + info);
+        assertTrue(info.indexOf("Núm. Ped.:") < info.indexOf("Item Ped.:"), "veio: " + info);
+    }
+
+    @Test
     void xmlSemInfNFSeFalha() {
         assertThrows(DanfseException.class, () -> NfseXmlReader.read("<NFSe></NFSe>"));
     }

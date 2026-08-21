@@ -340,6 +340,8 @@ public final class NfseXmlReader {
             primeiroNaoVazio(text(serv, "inscImobFisc"), childText(imovel, "inscImobFisc")));
         add(partes, "Cod. Evt.: ", text(serv, "idAtvEvt"));
         add(partes, "Doc. Tec.: ", text(infoCompl, "idDocTec"));
+        add(partes, "Núm. Ped.: ", childText(infoCompl, "xPed"));
+        add(partes, "Item Ped.: ", juntarVirgula(childTexts(child(infoCompl, "gItemPed"), "xItemPed")));
         add(partes, "Inf. A. T. Mun.: ", childText(valoresNfse, "xOutInf"));
         return partes.isEmpty() ? null : String.join(" | ", partes);
     }
@@ -517,6 +519,28 @@ public final class NfseXmlReader {
     /** Texto de um filho DIRETO. */
     private static String childText(Element scope, String localName) {
         return textOf(child(scope, localName));
+    }
+
+    /** Texto de todos os filhos diretos com o localName informado (ex.: xItemPed, ate 99x). */
+    private static List<String> childTexts(Element scope, String localName) {
+        List<String> valores = new ArrayList<>();
+        if (scope == null) {
+            return valores;
+        }
+        NodeList children = scope.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element element && localName.equals(localName(element))) {
+                String texto = textOf(element);
+                if (texto != null && !texto.isBlank()) {
+                    valores.add(texto.trim());
+                }
+            }
+        }
+        return valores;
+    }
+
+    private static String juntarVirgula(List<String> valores) {
+        return valores.isEmpty() ? null : String.join(", ", valores);
     }
 
     /** Primeiro descendente por local name (depth-first). Usar apenas em escopos sem ambiguidade. */
