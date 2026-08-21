@@ -64,8 +64,8 @@ class NfseXmlReaderTest {
         assertEquals("010101", d.servico().codigoTributacaoNacional());
         assertEquals("001", d.servico().codigoTributacaoMunicipal());
         assertEquals("Servico municipal ficticio.", d.servico().descricaoTributacaoMunicipal());
-        assertEquals("Operacao Tributavel", d.tributacaoMunicipal().tipoTributacaoIssqn());
-        assertEquals("Nao Retido", d.tributacaoMunicipal().retencaoIssqn());
+        assertEquals("Operação Tributável", d.tributacaoMunicipal().tipoTributacaoIssqn());
+        assertEquals("Não Retido", d.tributacaoMunicipal().retencaoIssqn());
         assertEquals("Nenhum", d.tributacaoMunicipal().regimeEspecial());
         assertEquals(0, d.valores().valorServico().compareTo(new BigDecimal("250.00")));
         assertEquals(0, d.valores().valorLiquido().compareTo(new BigDecimal("250.00")));
@@ -83,7 +83,7 @@ class NfseXmlReaderTest {
         Danfse.Identificacao id = NfseXmlReader.read(xmlExemplo()).identificacao();
         assertEquals("Prestador", id.emitente());
         assertEquals("Ambiente Nacional", id.ambienteGerador());
-        assertEquals("Producao Restrita", id.tipoAmbiente());
+        assertEquals("Produção Restrita", id.tipoAmbiente());
         assertEquals("NFS-e MEI", id.situacao(), "cStat por extenso (TStat do leiaute)");
     }
 

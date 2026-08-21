@@ -362,7 +362,7 @@ public final class NfseXmlReader {
         return switch (codigo) {
             case "1" -> "Prestador";
             case "2" -> "Tomador";
-            case "3" -> "Intermediario";
+            case "3" -> "Intermediário";
             default -> codigo;
         };
     }
@@ -374,7 +374,7 @@ public final class NfseXmlReader {
         }
         return switch (codigo) {
             case "100" -> "NFS-e Gerada";
-            case "102" -> "NFS-e de Decisao Judicial";
+            case "102" -> "NFS-e de Decisão Judicial";
             case "103" -> "NFS-e Avulsa";
             case "107" -> "NFS-e MEI";
             default -> codigo;
@@ -402,10 +402,10 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Isencao";
-            case "2" -> "Reducao da Base de Calculo (%)";
-            case "3" -> "Reducao da Base de Calculo (R$)";
-            case "4" -> "Aliquota Diferenciada";
+            case "1" -> "Isenção";
+            case "2" -> "Redução da Base de Cálculo (%)";
+            case "3" -> "Redução da Base de Cálculo (R$)";
+            case "4" -> "Alíquota Diferenciada";
             default -> codigo;
         };
     }
@@ -426,8 +426,8 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Producao";
-            case "2" -> "Producao Restrita";
+            case "1" -> "Produção";
+            case "2" -> "Produção Restrita";
             default -> codigo;
         };
     }
@@ -437,7 +437,7 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Nao Optante";
+            case "1" -> "Não Optante";
             case "2" -> "Optante - Microempreendedor Individual (MEI)";
             case "3" -> "Optante - Microempresa ou Empresa de Pequeno Porte (ME/EPP)";
             default -> codigo;
@@ -449,8 +449,8 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Regime de apuracao dos tributos federais e municipal pelo SN";
-            case "2" -> "Regime de apuracao dos tributos federais pelo SN e ISSQN por fora do SN";
+            case "1" -> "Regime de apuração dos tributos federais e municipal pelo SN";
+            case "2" -> "Regime de apuração dos tributos federais pelo SN e ISSQN por fora do SN";
             case "3" -> "Tributos federais e ISSQN por fora do SN";
             default -> codigo;
         };
@@ -465,8 +465,8 @@ public final class NfseXmlReader {
             case "1" -> "Ato Cooperado (Cooperativa)";
             case "2" -> "Estimativa";
             case "3" -> "Microempresa Municipal";
-            case "4" -> "Notario ou Registrador";
-            case "5" -> "Profissional Autonomo";
+            case "4" -> "Notário ou Registrador";
+            case "5" -> "Profissional Autônomo";
             case "6" -> "Sociedade de Profissionais";
             case "9" -> "Outros";
             default -> codigo;
@@ -478,11 +478,11 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Patrimonio, renda ou servicos, uns dos outros";
+            case "1" -> "Patrimônio, renda ou serviços, uns dos outros";
             case "2" -> "Templos de qualquer culto";
-            case "3" -> "Patrimonio, renda ou servicos dos partidos politicos, entidades sindicais e "
-                + "instituicoes de educacao e assistencia social, sem fins lucrativos";
-            case "4" -> "Livros, jornais, periodicos e o papel destinado a sua impressao";
+            case "3" -> "Patrimônio, renda ou serviços dos partidos políticos, entidades sindicais e "
+                + "instituições de educação e assistência social, sem fins lucrativos";
+            case "4" -> "Livros, jornais, periódicos e o papel destinado a sua impressão";
             case "5" -> "Fonogramas e videofonogramas musicais produzidos no Brasil";
             default -> codigo;
         };
@@ -493,7 +493,7 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Exigibilidade Suspensa por Decisao Judicial";
+            case "1" -> "Exigibilidade Suspensa por Decisão Judicial";
             case "2" -> "Exigibilidade Suspensa por Processo Administrativo";
             default -> codigo;
         };
@@ -504,10 +504,10 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Operacao Tributavel";
+            case "1" -> "Operação Tributável";
             case "2" -> "Imunidade";
-            case "3" -> "Exportacao de servico";
-            case "4" -> "Nao Incidencia";
+            case "3" -> "Exportação de serviço";
+            case "4" -> "Não Incidência";
             default -> codigo;
         };
     }
@@ -517,9 +517,9 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Nao Retido";
+            case "1" -> "Não Retido";
             case "2" -> "Retido pelo Tomador";
-            case "3" -> "Retido pelo Intermediario";
+            case "3" -> "Retido pelo Intermediário";
             default -> codigo;
         };
     }
@@ -529,16 +529,16 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "0" -> "PIS/COFINS/CSLL Nao Retidos";
+            case "0" -> "PIS/COFINS/CSLL Não Retidos";
             case "1" -> "PIS/COFINS Retidos";
-            case "2" -> "PIS/COFINS Nao Retidos";
+            case "2" -> "PIS/COFINS Não Retidos";
             case "3" -> "PIS/COFINS/CSLL Retidos";
-            case "4" -> "PIS/COFINS Retidos, CSLL Nao Retido";
-            case "5" -> "PIS Retido, COFINS/CSLL Nao Retido";
-            case "6" -> "COFINS Retido, PIS/CSLL Nao Retido";
-            case "7" -> "PIS Nao Retido, COFINS/CSLL Retidos";
-            case "8" -> "PIS/COFINS Nao Retidos, CSLL Retido";
-            case "9" -> "COFINS Nao Retido, PIS/CSLL Retidos";
+            case "4" -> "PIS/COFINS Retidos, CSLL Não Retido";
+            case "5" -> "PIS Retido, COFINS/CSLL Não Retido";
+            case "6" -> "COFINS Retido, PIS/CSLL Não Retido";
+            case "7" -> "PIS Não Retido, COFINS/CSLL Retidos";
+            case "8" -> "PIS/COFINS Não Retidos, CSLL Retido";
+            case "9" -> "COFINS Não Retido, PIS/CSLL Retidos";
             default -> codigo;
         };
     }

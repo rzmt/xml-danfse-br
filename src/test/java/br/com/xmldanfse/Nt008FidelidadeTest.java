@@ -31,14 +31,14 @@ class Nt008FidelidadeTest {
         assertEquals(0, t.valorRetidoCsll().compareTo(new BigDecimal("2.50")));
         assertEquals(0, t.valorPis().compareTo(new BigDecimal("1.63")));
         assertEquals(0, t.valorCofins().compareTo(new BigDecimal("7.50")));
-        assertEquals("PIS/COFINS Nao Retidos", t.descricaoRetencaoPisCofins());
+        assertEquals("PIS/COFINS Não Retidos", t.descricaoRetencaoPisCofins());
     }
 
     @Test
     void leTributacaoMunicipalCompleta() throws Exception {
         Danfse.TributacaoMunicipal t = NfseXmlReader.read(xml()).tributacaoMunicipal();
         assertEquals("Estimativa", t.regimeEspecial());
-        assertEquals("Exigibilidade Suspensa por Decisao Judicial", t.suspensaoExigibilidade());
+        assertEquals("Exigibilidade Suspensa por Decisão Judicial", t.suspensaoExigibilidade());
         assertEquals("0012345-67.2026.8.26.0100", t.numeroProcessoSuspensao());
         assertEquals("Retido pelo Tomador", t.retencaoIssqn());
         assertEquals(0, t.baseCalculo().compareTo(new BigDecimal("240.00")));
@@ -77,7 +77,7 @@ class Nt008FidelidadeTest {
         // O item 2.4.5 manda "utilizar a descricao das opcoes previstas no leiaute" em cStat,
         // finNFSe e tpBM; tpRetPisCofins preve 10 opcoes (0 a 9) e regEspTrib inclui o 9.
         String base = xml();
-        assertEquals("Isencao", NfseXmlReader.read(base).tributacaoMunicipal().beneficioMunicipal());
+        assertEquals("Isenção", NfseXmlReader.read(base).tributacaoMunicipal().beneficioMunicipal());
         assertEquals("NFS-e Gerada", NfseXmlReader.read(base).identificacao().situacao());
         assertEquals("NFS-e Avulsa", NfseXmlReader.read(
             base.replace("<cStat>100</cStat>", "<cStat>103</cStat>")).identificacao().situacao());
