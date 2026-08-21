@@ -124,8 +124,8 @@ public final class NfseXmlReader {
             childText(dps, "serie"),
             offsetOrNull(childText(dps, "dhEmi")),
             emitente(childText(dps, "tpEmit")),
-            childText(infNfse, "cStat"),
-            childText(ibsCbsDps, "finNFSe"),
+            situacao(childText(infNfse, "cStat")),
+            finalidade(childText(ibsCbsDps, "finNFSe")),
             childText(infNfse, "xLocEmi"),
             ambienteGerador(childText(infNfse, "ambGer")),
             tipoAmbiente(childText(dps, "tpAmb")),
@@ -214,7 +214,7 @@ public final class NfseXmlReader {
             tipoImunidade(childText(tribMun, "tpImunidade")),
             suspensao(childText(exigSusp, "tpSusp")),
             childText(exigSusp, "nProcesso"),
-            childText(valoresNfse, "tpBM"),
+            beneficioMunicipal(childText(valoresNfse, "tpBM")),
             primeiroDecimal(childText(valoresNfse, "vCalcBM"), childText(bm, "vRedBCBM")),
             somaOuNull(
                 primeiroDecimal(childText(vDedRed, "vDR"), childText(valoresNfse, "vCalcDR")),
@@ -367,6 +367,49 @@ public final class NfseXmlReader {
         };
     }
 
+    /** Situacao da NFS-e (TStat do leiaute 1.01). */
+    private static String situacao(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        return switch (codigo) {
+            case "100" -> "NFS-e Gerada";
+            case "102" -> "NFS-e de Decisao Judicial";
+            case "103" -> "NFS-e Avulsa";
+            case "107" -> "NFS-e MEI";
+            default -> codigo;
+        };
+    }
+
+    /** Finalidade da emissao (TSRTCFinNFSe do leiaute 1.01). */
+    private static String finalidade(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        return switch (codigo) {
+            case "0" -> "NFS-e regular";
+            default -> codigo;
+        };
+    }
+
+    /**
+     * Tipo de Beneficio Municipal (TBMISSQN do leiaute 1.01). As opcoes 2 a 4 sao descritas no
+     * leiaute referenciando as tags do proprio grupo (ppBM, vInfoBM, aliqDifBM); aqui viram texto
+     * legivel, ja que o DANFSe exibe a descricao e nao o leiaute.
+     */
+    private static String beneficioMunicipal(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        return switch (codigo) {
+            case "1" -> "Isencao";
+            case "2" -> "Reducao da Base de Calculo (%)";
+            case "3" -> "Reducao da Base de Calculo (R$)";
+            case "4" -> "Aliquota Diferenciada";
+            default -> codigo;
+        };
+    }
+
     private static String ambienteGerador(String codigo) {
         if (codigo == null) {
             return null;
@@ -425,6 +468,7 @@ public final class NfseXmlReader {
             case "4" -> "Notario ou Registrador";
             case "5" -> "Profissional Autonomo";
             case "6" -> "Sociedade de Profissionais";
+            case "9" -> "Outros";
             default -> codigo;
         };
     }
@@ -485,8 +529,16 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "PIS/COFINS Retido";
-            case "2" -> "PIS/COFINS Nao Retido";
+            case "0" -> "PIS/COFINS/CSLL Nao Retidos";
+            case "1" -> "PIS/COFINS Retidos";
+            case "2" -> "PIS/COFINS Nao Retidos";
+            case "3" -> "PIS/COFINS/CSLL Retidos";
+            case "4" -> "PIS/COFINS Retidos, CSLL Nao Retido";
+            case "5" -> "PIS Retido, COFINS/CSLL Nao Retido";
+            case "6" -> "COFINS Retido, PIS/CSLL Nao Retido";
+            case "7" -> "PIS Nao Retido, COFINS/CSLL Retidos";
+            case "8" -> "PIS/COFINS Nao Retidos, CSLL Retido";
+            case "9" -> "COFINS Nao Retido, PIS/CSLL Retidos";
             default -> codigo;
         };
     }

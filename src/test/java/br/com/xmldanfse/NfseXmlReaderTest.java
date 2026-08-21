@@ -84,7 +84,7 @@ class NfseXmlReaderTest {
         assertEquals("Prestador", id.emitente());
         assertEquals("Ambiente Nacional", id.ambienteGerador());
         assertEquals("Producao Restrita", id.tipoAmbiente());
-        assertEquals("107", id.situacao());
+        assertEquals("NFS-e MEI", id.situacao(), "cStat por extenso (TStat do leiaute)");
     }
 
     @Test

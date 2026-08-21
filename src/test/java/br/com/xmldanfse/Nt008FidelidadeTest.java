@@ -31,7 +31,7 @@ class Nt008FidelidadeTest {
         assertEquals(0, t.valorRetidoCsll().compareTo(new BigDecimal("2.50")));
         assertEquals(0, t.valorPis().compareTo(new BigDecimal("1.63")));
         assertEquals(0, t.valorCofins().compareTo(new BigDecimal("7.50")));
-        assertEquals("PIS/COFINS Nao Retido", t.descricaoRetencaoPisCofins());
+        assertEquals("PIS/COFINS Nao Retidos", t.descricaoRetencaoPisCofins());
     }
 
     @Test
@@ -70,6 +70,34 @@ class Nt008FidelidadeTest {
         assertTrue(info.contains("Doc. Tec.: OS-2026-0042"), "idDocTec prefixado");
         assertTrue(info.contains("Inf. A. T. Mun.: Nota fiscal de teste"), "xOutInf prefixado");
         assertTrue(info.contains(" | "), "segmentos separados por pipes");
+    }
+
+    @Test
+    void usaAsDescricoesDoLeiauteNasTabelasDeCodigo() throws Exception {
+        // O item 2.4.5 manda "utilizar a descricao das opcoes previstas no leiaute" em cStat,
+        // finNFSe e tpBM; tpRetPisCofins preve 10 opcoes (0 a 9) e regEspTrib inclui o 9.
+        String base = xml();
+        assertEquals("Isencao", NfseXmlReader.read(base).tributacaoMunicipal().beneficioMunicipal());
+        assertEquals("NFS-e Gerada", NfseXmlReader.read(base).identificacao().situacao());
+        assertEquals("NFS-e Avulsa", NfseXmlReader.read(
+            base.replace("<cStat>100</cStat>", "<cStat>103</cStat>")).identificacao().situacao());
+        assertEquals("NFS-e regular", NfseXmlReader.read(
+            base.replace("</infDPS>", "<IBSCBS><finNFSe>0</finNFSe></IBSCBS></infDPS>"))
+            .identificacao().finalidade());
+        assertEquals("PIS/COFINS/CSLL Retidos", NfseXmlReader.read(
+            base.replace("<tpRetPisCofins>2</tpRetPisCofins>", "<tpRetPisCofins>3</tpRetPisCofins>"))
+            .tributacaoFederal().descricaoRetencaoPisCofins());
+        assertEquals("Outros", NfseXmlReader.read(
+            base.replace("<regEspTrib>2</regEspTrib>", "<regEspTrib>9</regEspTrib>"))
+            .tributacaoMunicipal().regimeEspecial());
+    }
+
+    @Test
+    void codigoForaDaTabelaCaiNoProprioCodigo() throws Exception {
+        // Mesmo fallback dos demais mapeamentos do leitor.
+        assertEquals("42", NfseXmlReader.read(
+            xml().replace("<tpBM>1</tpBM>", "<tpBM>42</tpBM>"))
+            .tributacaoMunicipal().beneficioMunicipal());
     }
 
     @Test
