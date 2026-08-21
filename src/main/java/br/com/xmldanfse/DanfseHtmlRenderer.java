@@ -719,10 +719,15 @@ public final class DanfseHtmlRenderer {
         return """
             @page { size: A4 portrait; margin: 2mm; }
             * { box-sizing: border-box; }
+            html { height: 100%; }
             body { font-family: 'Liberation Sans', Arial, sans-serif; font-size: 7pt; color: #000;
-                   background: #fff; margin: 0; }
+                   background: #fff; margin: 0; height: 100%; }
             table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            .frame { border: 1pt solid #000; }
+            /* A moldura ocupa a pagina inteira: o item 2.2.2 limita a margem inferior a 0,20cm,
+               e os itens 2.3.1 a 2.3.3 mandam devolver a altura liberada por blocos suprimidos
+               ao quadro de Descricao do Servico e/ou Informacoes Complementares, que e o ultimo
+               do documento e portanto absorve a sobra. */
+            .frame { border: 1pt solid #000; height: 100%; }
             .hdr { background: #f2f2f2; }
             .hdr td { padding: 2pt 4pt; vertical-align: middle; }
             .hdr-l { width: 32%; text-align: left; }
