@@ -34,20 +34,38 @@ public final class QrCodeGenerator {
         return base + "?tpc=1&chave=" + chaveAcesso;
     }
 
-    /** Retorna o QR como data URI ({@code data:image/png;base64,...}) pronto para um <img src>. */
+    /**
+     * Retorna o QR como data URI ({@code data:image/png;base64,...}) pronto para um <img src>.
+     *
+     * <p>O bitmap contem apenas o simbolo, sem quiet zone: o tamanho aplicado na renderizacao
+     * vale para a area escura, que e o que a NT 008 mede (item 2.4.3).
+     *
+     * @param tamanhoPx alvo em pixels, nao medida exata. O lado final e um multiplo inteiro do
+     *     numero de modulos, para nao borrar o simbolo, e portanto costuma ficar um pouco abaixo
+     *     do alvo. Se o alvo for menor que o numero de modulos, o bitmap sai com um pixel por
+     *     modulo e fica maior que o pedido.
+     */
     public static String dataUri(String conteudo, int tamanhoPx) {
         try {
             QRCodeWriter writer = new QRCodeWriter();
+            // MARGIN=0 e tamanho 0: o zxing devolve a matriz no tamanho natural, um pixel por
+            // modulo e sem quiet zone. O bitmap fica contendo apenas o simbolo, que e o que a
+            // NT 008 mede no item 2.4.3 (minimo de 1,52 cm). Com margem embutida, o tamanho
+            // fixado no CSS valeria para a imagem inteira e o simbolo sairia menor que o minimo.
             Map<EncodeHintType, Object> hints = Map.of(
                 EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M,
-                EncodeHintType.MARGIN, 1,
+                EncodeHintType.MARGIN, 0,
                 EncodeHintType.CHARACTER_SET, "UTF-8"
             );
-            BitMatrix matrix = writer.encode(conteudo, BarcodeFormat.QR_CODE, tamanhoPx, tamanhoPx, hints);
-            BufferedImage image = new BufferedImage(tamanhoPx, tamanhoPx, BufferedImage.TYPE_INT_RGB);
-            for (int x = 0; x < tamanhoPx; x++) {
-                for (int y = 0; y < tamanhoPx; y++) {
-                    image.setRGB(x, y, matrix.get(x, y) ? 0x000000 : 0xFFFFFF);
+            BitMatrix matrix = writer.encode(conteudo, BarcodeFormat.QR_CODE, 0, 0, hints);
+            int modulos = matrix.getWidth();
+            // Escala inteira para nao borrar os modulos na rasterizacao do PDF.
+            int escala = Math.max(1, tamanhoPx / modulos);
+            int lado = modulos * escala;
+            BufferedImage image = new BufferedImage(lado, lado, BufferedImage.TYPE_INT_RGB);
+            for (int x = 0; x < lado; x++) {
+                for (int y = 0; y < lado; y++) {
+                    image.setRGB(x, y, matrix.get(x / escala, y / escala) ? 0x000000 : 0xFFFFFF);
                 }
             }
             ByteArrayOutputStream out = new ByteArrayOutputStream();

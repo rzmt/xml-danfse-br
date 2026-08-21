@@ -745,7 +745,10 @@ public final class DanfseHtmlRenderer {
                         border-top: 0.5pt solid #000; padding: 1.5pt 4pt; }
             .shade { background: #f2f2f2; }
             .qrcell { width: 4.72cm; text-align: center; vertical-align: top; padding-top: 3pt; }
-            .qr { width: 1.52cm; height: 1.52cm; }
+            /* 1,52cm e a medida do SIMBOLO (NT 008, item 2.4.3): o bitmap nao traz quiet zone.
+               Ela volta como margem, senao o simbolo encosta na linha do cabecalho. O padrao QR
+               pede 4 modulos livres; com 45 a 49 modulos em 1,52cm, 4pt cobrem essa folga. */
+            .qr { width: 1.52cm; height: 1.52cm; margin: 4pt; }
             .qrtxt { font-size: 6pt; text-align: left; margin-top: 2pt; }
             .descserv { height: 3.0cm; }
             .infocompl { height: 5.2cm; }
