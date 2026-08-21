@@ -80,6 +80,7 @@ public record Danfse(
         String descricaoTributacaoMunicipal,
         String codigoNbs,
         String descricaoNbs,
+        String codigoLocalPrestacao,
         String localPrestacao,
         String paisPrestacao,
         String descricao
@@ -89,6 +90,7 @@ public record Danfse(
     /** Bloco "Tributacao Municipal (ISSQN)" (2.1.8). */
     public record TributacaoMunicipal(
         String tipoTributacaoIssqn,
+        String codigoMunicipioIncidencia,
         String municipioIncidencia,
         String paisResultado,
         String regimeEspecial,

@@ -129,6 +129,48 @@ class Nt008FidelidadeTest {
     }
 
     @Test
+    void siglaUfAparecePorBlocoQuandoOXmlNaoTrazATagUf() throws Exception {
+        // Itens 2.1.3 a 2.1.6: "Municipio / Sigla UF" e exigido em prestador, tomador,
+        // destinatario e intermediario. No exemplo ficticio so o emitente tem <UF>; o tomador
+        // traz apenas <cMun> em endNac, e a sigla pode ser derivada do codigo IBGE.
+        String html = DanfseHtmlRenderer.render(
+            NfseXmlReader.read(NfseXmlReaderTest.xmlExemplo()), null);
+        // Verifica o bloco do tomador especificamente: contar ocorrencias no documento inteiro
+        // deixaria o teste passar mesmo se so o tomador regredisse.
+        int inicio = html.indexOf("TOMADOR / ADQUIRENTE");
+        assertTrue(inicio > 0, "bloco do tomador nao encontrado");
+        int fim = html.indexOf("DESTINATÁRIO", inicio);
+        String blocoTomador = html.substring(inicio, fim > 0 ? fim : html.length());
+        assertTrue(blocoTomador.contains("Sao Paulo / SP"),
+            "o tomador tem apenas cMun no endNac; a sigla deve vir do codigo IBGE");
+    }
+
+    @Test
+    void siglaUfNoLocalDaPrestacaoNoIssqnENoIbsCbs() throws Exception {
+        // Itens 2.1.7, 2.1.8 e 2.1.10: os rotulos prometem "Sigla UF", mas o valor saia sem ela.
+        Danfse d = NfseXmlReader.read(NfseXmlReaderTest.xmlExemplo());
+        assertEquals("3550308", d.servico().codigoLocalPrestacao(), "codigo do local da prestacao");
+        assertEquals("3550308", d.tributacaoMunicipal().codigoMunicipioIncidencia(),
+            "codigo do municipio de incidencia do ISSQN");
+
+        String html = DanfseHtmlRenderer.render(d, null);
+        int ocorrencias = html.split("Sao Paulo / SP", -1).length - 1;
+        assertTrue(ocorrencias >= 4,
+            "prestador, tomador, local da prestacao e incidencia do ISSQN; veio " + ocorrencias);
+    }
+
+    @Test
+    void siglaUfNoBlocoIbsCbs() throws Exception {
+        String xml;
+        try (var in = Nt008FidelidadeTest.class.getResourceAsStream("/nfse-exemplo-ibscbs.xml")) {
+            xml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        String html = DanfseHtmlRenderer.render(NfseXmlReader.read(xml), null);
+        assertTrue(html.contains("3550308 / Sao Paulo / SP"),
+            "codigo IBGE, municipio e sigla no bloco IBS/CBS");
+    }
+
+    @Test
     void pdfEmbuteFonteLiberationSans() throws Exception {
         byte[] pdf = DanfseGenerator.gerarPdf(NfseXmlReaderTest.xmlExemplo(), false);
         try (PDDocument doc = PDDocument.load(new ByteArrayInputStream(pdf))) {

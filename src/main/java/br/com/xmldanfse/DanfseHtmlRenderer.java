@@ -277,6 +277,7 @@ public final class DanfseHtmlRenderer {
         }
         StringBuilder sb = new StringBuilder();
         juntarBarra(sb, s.localPrestacao());
+        juntarBarra(sb, MunicipioResolver.uf(s.codigoLocalPrestacao()));
         juntarBarra(sb, s.paisPrestacao());
         return sb.length() == 0 ? "-" : esc(sb.toString());
     }
@@ -320,6 +321,7 @@ public final class DanfseHtmlRenderer {
     private static String municipioIncidencia(Danfse.TributacaoMunicipal t) {
         StringBuilder sb = new StringBuilder();
         juntarBarra(sb, t.municipioIncidencia());
+        juntarBarra(sb, MunicipioResolver.uf(t.codigoMunicipioIncidencia()));
         juntarBarra(sb, t.paisResultado());
         return sb.length() == 0 ? "-" : esc(sb.toString());
     }
@@ -357,7 +359,8 @@ public final class DanfseHtmlRenderer {
             btitle("TRIBUTAÇÃO IBS / CBS"),
             campo("CST / cClassTrib", t == null ? "-" : barra(t.cst(), t.classificacaoTributaria())),
             campoSpan("Indicador de Operação / Código IBGE Incidência / Município Incidência / Sigla UF",
-                t == null ? "-" : barra(t.indicadorOperacao(), t.codigoLocalIncidencia(), t.localIncidencia()), 2));
+                t == null ? "-" : barra(t.indicadorOperacao(), t.codigoLocalIncidencia(),
+                    t.localIncidencia(), MunicipioResolver.uf(t.codigoLocalIncidencia())), 2));
         row(h,
             campo("Exclusões e Reduções da Base de Cálculo", money(t == null ? null : t.exclusoesReducoesBase())),
             campo("Base de Cálculo Após Exclusões e Reduções", money(t == null ? null : t.baseCalculo())),
@@ -520,6 +523,11 @@ public final class DanfseHtmlRenderer {
         }
         String mun = p.endereco().municipio();
         String uf = p.endereco().uf();
+        if (uf == null || uf.isBlank()) {
+            // A NT exige a sigla em todos os blocos, mas so o emitente costuma trazer a tag <UF>:
+            // nos demais o endereco vem com o codigo IBGE, de onde a sigla e derivada sem rede.
+            uf = MunicipioResolver.uf(p.endereco().codigoMunicipio());
+        }
         if (mun == null && uf == null) {
             return "-";
         }

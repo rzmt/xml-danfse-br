@@ -191,6 +191,7 @@ public final class NfseXmlReader {
             childText(infNfse, "xTribMun"),
             childText(cServ, "cNBS"),
             childText(infNfse, "xNBS"),
+            childText(locPrest, "cLocPrestacao"),
             childText(infNfse, "xLocPrestacao"),
             childText(locPrest, "cPaisPrestacao"),
             childText(cServ, "xDescServ")
@@ -208,6 +209,7 @@ public final class NfseXmlReader {
         Element regTrib = child(prest, "regTrib");
         return new Danfse.TributacaoMunicipal(
             tributacaoIssqn(childText(tribMun, "tribISSQN")),
+            childText(infNfse, "cLocIncid"),
             childText(infNfse, "xLocIncid"),
             childText(tribMun, "cPaisResult"),
             regimeEspecial(childText(regTrib, "regEspTrib")),
