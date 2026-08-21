@@ -332,7 +332,8 @@ public final class NfseXmlReader {
         // alcanca apenas a inscricao do bloco obra (serv/obra).
         Element imovel = child(ibsCbsDps, "imovel");
         List<String> partes = new ArrayList<>();
-        add(partes, null, primeiroNaoVazio(childText(infoCompl, "xInfComp"), childText(dps, "xInfComp")));
+        add(partes, "Inf. Cont.: ",
+            primeiroNaoVazio(childText(infoCompl, "xInfComp"), childText(dps, "xInfComp")));
         add(partes, "NFS-e Subst.: ", childText(subst, "chSubstda"));
         add(partes, "Doc. Ref.: ", text(infoCompl, "docRef"));
         add(partes, "Cod. Obra: ", primeiroNaoVazio(childText(obra, "cObra"), text(serv, "cObra")));

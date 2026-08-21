@@ -65,6 +65,8 @@ class Nt008FidelidadeTest {
     void leInformacoesComplementaresComPipes() throws Exception {
         String info = NfseXmlReader.read(xml()).informacoesComplementares();
         assertTrue(info.contains("Pagamento via PIX"), "xInfComp presente");
+        // Item 2.4.5: a ordem obrigatoria comeca por "Inf. Cont.:", que prefixa o xInfComp.
+        assertTrue(info.startsWith("Inf. Cont.: "), "prefixo obrigatorio do xInfComp; veio: " + info);
         assertTrue(info.contains("Doc. Tec.: OS-2026-0042"), "idDocTec prefixado");
         assertTrue(info.contains("Inf. A. T. Mun.: Nota fiscal de teste"), "xOutInf prefixado");
         assertTrue(info.contains(" | "), "segmentos separados por pipes");
