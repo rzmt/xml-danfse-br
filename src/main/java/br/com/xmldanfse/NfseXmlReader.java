@@ -71,7 +71,7 @@ public final class NfseXmlReader {
                 ibsCbs(ibsCbsNfse, ibsCbsDps, valoresNfse, valoresDps, tribFed),
                 valores(valoresNfse, valoresDps),
                 totaisTributos(totTrib),
-                informacoesComplementares(infNfse, dps, serv, valoresNfse)
+                informacoesComplementares(infNfse, dps, serv, valoresNfse, ibsCbsDps)
             );
         } catch (DanfseException exception) {
             throw exception;
@@ -124,8 +124,8 @@ public final class NfseXmlReader {
             childText(dps, "serie"),
             offsetOrNull(childText(dps, "dhEmi")),
             emitente(childText(dps, "tpEmit")),
-            childText(infNfse, "cStat"),
-            childText(ibsCbsDps, "finNFSe"),
+            situacao(childText(infNfse, "cStat")),
+            finalidade(childText(ibsCbsDps, "finNFSe")),
             childText(infNfse, "xLocEmi"),
             ambienteGerador(childText(infNfse, "ambGer")),
             tipoAmbiente(childText(dps, "tpAmb")),
@@ -191,6 +191,7 @@ public final class NfseXmlReader {
             childText(infNfse, "xTribMun"),
             childText(cServ, "cNBS"),
             childText(infNfse, "xNBS"),
+            childText(locPrest, "cLocPrestacao"),
             childText(infNfse, "xLocPrestacao"),
             childText(locPrest, "cPaisPrestacao"),
             childText(cServ, "xDescServ")
@@ -208,13 +209,14 @@ public final class NfseXmlReader {
         Element regTrib = child(prest, "regTrib");
         return new Danfse.TributacaoMunicipal(
             tributacaoIssqn(childText(tribMun, "tribISSQN")),
+            childText(infNfse, "cLocIncid"),
             childText(infNfse, "xLocIncid"),
             childText(tribMun, "cPaisResult"),
             regimeEspecial(childText(regTrib, "regEspTrib")),
             tipoImunidade(childText(tribMun, "tpImunidade")),
             suspensao(childText(exigSusp, "tpSusp")),
             childText(exigSusp, "nProcesso"),
-            childText(valoresNfse, "tpBM"),
+            beneficioMunicipal(childText(valoresNfse, "tpBM")),
             primeiroDecimal(childText(valoresNfse, "vCalcBM"), childText(bm, "vRedBCBM")),
             somaOuNull(
                 primeiroDecimal(childText(vDedRed, "vDR"), childText(valoresNfse, "vCalcDR")),
@@ -323,18 +325,26 @@ public final class NfseXmlReader {
      * Inf. A. T. Mun.), separadas por pipes. A linha obrigatoria dos Totais Aproximados dos
      * Tributos e montada na renderizacao a partir de {@link Danfse#totaisTributos()}.
      */
-    private static String informacoesComplementares(Element infNfse, Element dps, Element serv, Element valoresNfse) {
+    private static String informacoesComplementares(Element infNfse, Element dps, Element serv,
+            Element valoresNfse, Element ibsCbsDps) {
         Element infoCompl = firstByLocalName(serv, "infoCompl");
         Element subst = child(dps, "subst");
         Element obra = firstByLocalName(serv, "obra");
+        // O bloco imovel fica em infDPS/IBSCBS/imovel, irmao de serv: a busca com escopo em serv
+        // alcanca apenas a inscricao do bloco obra (serv/obra).
+        Element imovel = child(ibsCbsDps, "imovel");
         List<String> partes = new ArrayList<>();
-        add(partes, null, primeiroNaoVazio(childText(infoCompl, "xInfComp"), childText(dps, "xInfComp")));
+        add(partes, "Inf. Cont.: ",
+            primeiroNaoVazio(childText(infoCompl, "xInfComp"), childText(dps, "xInfComp")));
         add(partes, "NFS-e Subst.: ", childText(subst, "chSubstda"));
         add(partes, "Doc. Ref.: ", text(infoCompl, "docRef"));
         add(partes, "Cod. Obra: ", primeiroNaoVazio(childText(obra, "cObra"), text(serv, "cObra")));
-        add(partes, "Insc. Imob.: ", text(serv, "inscImobFisc"));
+        add(partes, "Insc. Imob.: ",
+            primeiroNaoVazio(text(serv, "inscImobFisc"), childText(imovel, "inscImobFisc")));
         add(partes, "Cod. Evt.: ", text(serv, "idAtvEvt"));
         add(partes, "Doc. Tec.: ", text(infoCompl, "idDocTec"));
+        add(partes, "Núm. Ped.: ", childText(infoCompl, "xPed"));
+        add(partes, "Item Ped.: ", juntarVirgula(childTexts(child(infoCompl, "gItemPed"), "xItemPed")));
         add(partes, "Inf. A. T. Mun.: ", childText(valoresNfse, "xOutInf"));
         return partes.isEmpty() ? null : String.join(" | ", partes);
     }
@@ -354,7 +364,50 @@ public final class NfseXmlReader {
         return switch (codigo) {
             case "1" -> "Prestador";
             case "2" -> "Tomador";
-            case "3" -> "Intermediario";
+            case "3" -> "Intermediário";
+            default -> codigo;
+        };
+    }
+
+    /** Situacao da NFS-e (TStat do leiaute 1.01). */
+    private static String situacao(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        return switch (codigo) {
+            case "100" -> "NFS-e Gerada";
+            case "102" -> "NFS-e de Decisão Judicial";
+            case "103" -> "NFS-e Avulsa";
+            case "107" -> "NFS-e MEI";
+            default -> codigo;
+        };
+    }
+
+    /** Finalidade da emissao (TSRTCFinNFSe do leiaute 1.01). */
+    private static String finalidade(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        return switch (codigo) {
+            case "0" -> "NFS-e regular";
+            default -> codigo;
+        };
+    }
+
+    /**
+     * Tipo de Beneficio Municipal (TBMISSQN do leiaute 1.01). As opcoes 2 a 4 sao descritas no
+     * leiaute referenciando as tags do proprio grupo (ppBM, vInfoBM, aliqDifBM); aqui viram texto
+     * legivel, ja que o DANFSe exibe a descricao e nao o leiaute.
+     */
+    private static String beneficioMunicipal(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        return switch (codigo) {
+            case "1" -> "Isenção";
+            case "2" -> "Redução da Base de Cálculo (%)";
+            case "3" -> "Redução da Base de Cálculo (R$)";
+            case "4" -> "Alíquota Diferenciada";
             default -> codigo;
         };
     }
@@ -375,8 +428,8 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Producao";
-            case "2" -> "Producao Restrita";
+            case "1" -> "Produção";
+            case "2" -> "Produção Restrita";
             default -> codigo;
         };
     }
@@ -386,7 +439,7 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Nao Optante";
+            case "1" -> "Não Optante";
             case "2" -> "Optante - Microempreendedor Individual (MEI)";
             case "3" -> "Optante - Microempresa ou Empresa de Pequeno Porte (ME/EPP)";
             default -> codigo;
@@ -398,8 +451,8 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Regime de apuracao dos tributos federais e municipal pelo SN";
-            case "2" -> "Regime de apuracao dos tributos federais pelo SN e ISSQN por fora do SN";
+            case "1" -> "Regime de apuração dos tributos federais e municipal pelo SN";
+            case "2" -> "Regime de apuração dos tributos federais pelo SN e ISSQN por fora do SN";
             case "3" -> "Tributos federais e ISSQN por fora do SN";
             default -> codigo;
         };
@@ -414,9 +467,10 @@ public final class NfseXmlReader {
             case "1" -> "Ato Cooperado (Cooperativa)";
             case "2" -> "Estimativa";
             case "3" -> "Microempresa Municipal";
-            case "4" -> "Notario ou Registrador";
-            case "5" -> "Profissional Autonomo";
+            case "4" -> "Notário ou Registrador";
+            case "5" -> "Profissional Autônomo";
             case "6" -> "Sociedade de Profissionais";
+            case "9" -> "Outros";
             default -> codigo;
         };
     }
@@ -426,11 +480,11 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Patrimonio, renda ou servicos, uns dos outros";
+            case "1" -> "Patrimônio, renda ou serviços, uns dos outros";
             case "2" -> "Templos de qualquer culto";
-            case "3" -> "Patrimonio, renda ou servicos dos partidos politicos, entidades sindicais e "
-                + "instituicoes de educacao e assistencia social, sem fins lucrativos";
-            case "4" -> "Livros, jornais, periodicos e o papel destinado a sua impressao";
+            case "3" -> "Patrimônio, renda ou serviços dos partidos políticos, entidades sindicais e "
+                + "instituições de educação e assistência social, sem fins lucrativos";
+            case "4" -> "Livros, jornais, periódicos e o papel destinado a sua impressão";
             case "5" -> "Fonogramas e videofonogramas musicais produzidos no Brasil";
             default -> codigo;
         };
@@ -441,7 +495,7 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Exigibilidade Suspensa por Decisao Judicial";
+            case "1" -> "Exigibilidade Suspensa por Decisão Judicial";
             case "2" -> "Exigibilidade Suspensa por Processo Administrativo";
             default -> codigo;
         };
@@ -452,10 +506,10 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Operacao Tributavel";
+            case "1" -> "Operação Tributável";
             case "2" -> "Imunidade";
-            case "3" -> "Exportacao de servico";
-            case "4" -> "Nao Incidencia";
+            case "3" -> "Exportação de serviço";
+            case "4" -> "Não Incidência";
             default -> codigo;
         };
     }
@@ -465,9 +519,9 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "Nao Retido";
+            case "1" -> "Não Retido";
             case "2" -> "Retido pelo Tomador";
-            case "3" -> "Retido pelo Intermediario";
+            case "3" -> "Retido pelo Intermediário";
             default -> codigo;
         };
     }
@@ -477,8 +531,16 @@ public final class NfseXmlReader {
             return null;
         }
         return switch (codigo) {
-            case "1" -> "PIS/COFINS Retido";
-            case "2" -> "PIS/COFINS Nao Retido";
+            case "0" -> "PIS/COFINS/CSLL Não Retidos";
+            case "1" -> "PIS/COFINS Retidos";
+            case "2" -> "PIS/COFINS Não Retidos";
+            case "3" -> "PIS/COFINS/CSLL Retidos";
+            case "4" -> "PIS/COFINS Retidos, CSLL Não Retido";
+            case "5" -> "PIS Retido, COFINS/CSLL Não Retido";
+            case "6" -> "COFINS Retido, PIS/CSLL Não Retido";
+            case "7" -> "PIS Não Retido, COFINS/CSLL Retidos";
+            case "8" -> "PIS/COFINS Não Retidos, CSLL Retido";
+            case "9" -> "COFINS Não Retido, PIS/CSLL Retidos";
             default -> codigo;
         };
     }
@@ -512,6 +574,28 @@ public final class NfseXmlReader {
     /** Texto de um filho DIRETO. */
     private static String childText(Element scope, String localName) {
         return textOf(child(scope, localName));
+    }
+
+    /** Texto de todos os filhos diretos com o localName informado (ex.: xItemPed, ate 99x). */
+    private static List<String> childTexts(Element scope, String localName) {
+        List<String> valores = new ArrayList<>();
+        if (scope == null) {
+            return valores;
+        }
+        NodeList children = scope.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element element && localName.equals(localName(element))) {
+                String texto = textOf(element);
+                if (texto != null && !texto.isBlank()) {
+                    valores.add(texto.trim());
+                }
+            }
+        }
+        return valores;
+    }
+
+    private static String juntarVirgula(List<String> valores) {
+        return valores.isEmpty() ? null : String.join(", ", valores);
     }
 
     /** Primeiro descendente por local name (depth-first). Usar apenas em escopos sem ambiguidade. */

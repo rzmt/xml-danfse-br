@@ -277,6 +277,7 @@ public final class DanfseHtmlRenderer {
         }
         StringBuilder sb = new StringBuilder();
         juntarBarra(sb, s.localPrestacao());
+        juntarBarra(sb, MunicipioResolver.uf(s.codigoLocalPrestacao()));
         juntarBarra(sb, s.paisPrestacao());
         return sb.length() == 0 ? "-" : esc(sb.toString());
     }
@@ -320,6 +321,7 @@ public final class DanfseHtmlRenderer {
     private static String municipioIncidencia(Danfse.TributacaoMunicipal t) {
         StringBuilder sb = new StringBuilder();
         juntarBarra(sb, t.municipioIncidencia());
+        juntarBarra(sb, MunicipioResolver.uf(t.codigoMunicipioIncidencia()));
         juntarBarra(sb, t.paisResultado());
         return sb.length() == 0 ? "-" : esc(sb.toString());
     }
@@ -357,7 +359,8 @@ public final class DanfseHtmlRenderer {
             btitle("TRIBUTAÇÃO IBS / CBS"),
             campo("CST / cClassTrib", t == null ? "-" : barra(t.cst(), t.classificacaoTributaria())),
             campoSpan("Indicador de Operação / Código IBGE Incidência / Município Incidência / Sigla UF",
-                t == null ? "-" : barra(t.indicadorOperacao(), t.codigoLocalIncidencia(), t.localIncidencia()), 2));
+                t == null ? "-" : barra(t.indicadorOperacao(), t.codigoLocalIncidencia(),
+                    t.localIncidencia(), MunicipioResolver.uf(t.codigoLocalIncidencia())), 2));
         row(h,
             campo("Exclusões e Reduções da Base de Cálculo", money(t == null ? null : t.exclusoesReducoesBase())),
             campo("Base de Cálculo Após Exclusões e Reduções", money(t == null ? null : t.baseCalculo())),
@@ -520,6 +523,11 @@ public final class DanfseHtmlRenderer {
         }
         String mun = p.endereco().municipio();
         String uf = p.endereco().uf();
+        if (uf == null || uf.isBlank()) {
+            // A NT exige a sigla em todos os blocos, mas so o emitente costuma trazer a tag <UF>:
+            // nos demais o endereco vem com o codigo IBGE, de onde a sigla e derivada sem rede.
+            uf = MunicipioResolver.uf(p.endereco().codigoMunicipio());
+        }
         if (mun == null && uf == null) {
             return "-";
         }
@@ -711,10 +719,15 @@ public final class DanfseHtmlRenderer {
         return """
             @page { size: A4 portrait; margin: 2mm; }
             * { box-sizing: border-box; }
+            html { height: 100%; }
             body { font-family: 'Liberation Sans', Arial, sans-serif; font-size: 7pt; color: #000;
-                   background: #fff; margin: 0; }
+                   background: #fff; margin: 0; height: 100%; }
             table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            .frame { border: 1pt solid #000; }
+            /* A moldura ocupa a pagina inteira: o item 2.2.2 limita a margem inferior a 0,20cm,
+               e os itens 2.3.1 a 2.3.3 mandam devolver a altura liberada por blocos suprimidos
+               ao quadro de Descricao do Servico e/ou Informacoes Complementares, que e o ultimo
+               do documento e portanto absorve a sobra. */
+            .frame { border: 1pt solid #000; height: 100%; }
             .hdr { background: #f2f2f2; }
             .hdr td { padding: 2pt 4pt; vertical-align: middle; }
             .hdr-l { width: 32%; text-align: left; }
@@ -737,7 +750,10 @@ public final class DanfseHtmlRenderer {
                         border-top: 0.5pt solid #000; padding: 1.5pt 4pt; }
             .shade { background: #f2f2f2; }
             .qrcell { width: 4.72cm; text-align: center; vertical-align: top; padding-top: 3pt; }
-            .qr { width: 1.52cm; height: 1.52cm; }
+            /* 1,52cm e a medida do SIMBOLO (NT 008, item 2.4.3): o bitmap nao traz quiet zone.
+               Ela volta como margem, senao o simbolo encosta na linha do cabecalho. O padrao QR
+               pede 4 modulos livres; com 45 a 49 modulos em 1,52cm, 4pt cobrem essa folga. */
+            .qr { width: 1.52cm; height: 1.52cm; margin: 4pt; }
             .qrtxt { font-size: 6pt; text-align: left; margin-top: 2pt; }
             .descserv { height: 3.0cm; }
             .infocompl { height: 5.2cm; }

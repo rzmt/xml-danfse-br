@@ -1,5 +1,30 @@
 # Changelog
 
+## Não publicado
+
+Correções de conformidade com a NT 008/2026 v1.02. Detalhes em `docs/nt008-checklist.md`.
+
+### Mudanças de compatibilidade
+- `Danfse.Servico` ganha o componente `codigoLocalPrestacao` e `Danfse.TributacaoMunicipal`
+  ganha `codigoMunicipioIncidencia`, ambos ao lado do nome correspondente, seguindo o desenho
+  que `IbsCbs` já usava. Quem apenas lê o modelo não é afetado; quem constrói os records
+  posicionalmente precisa ajustar.
+- Os valores textuais do modelo mudaram. As descrições de código passaram a ser acentuadas
+  (`"Nao Optante"` → `"Não Optante"`), `identificacao().situacao()` (`cStat`),
+  `identificacao().finalidade()` (`finNFSe`) e `tributacaoMunicipal().beneficioMunicipal()`
+  (`tpBM`) passaram de código cru para a descrição do leiaute, e as descrições de
+  `tpRetPisCofins` foram para o plural do leiaute (`"PIS/COFINS Não Retidos"`). Consumidores
+  que comparam essas strings precisam ser revistos.
+
+### Correções
+- Margem inferior passa a respeitar o item 2.2.2 (a moldura ocupa a página).
+- QR Code: o símbolo passa a medir os 1,52 cm do item 2.4.3 (antes 1,24 a 1,37 cm em homologação
+  e produção), com a zona de silêncio como margem do elemento. A coordenada Y do item 2.4.3 não
+  foi alterada: o QR segue o fluxo do documento e acompanha a altura do cabeçalho.
+- Sigla da UF passa a aparecer em todos os blocos que a NT exige.
+- `inscImobFisc` passa a ser lido também do bloco imóvel; `xPed` e `xItemPed` passam a ser
+  lidos; `xInfComp` ganha o prefixo "Inf. Cont.: ".
+
 ## 0.9.0 — 2026-07-25
 
 Primeira versão standalone, extraída do módulo `nfse-danfse` do

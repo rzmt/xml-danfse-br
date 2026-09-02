@@ -31,14 +31,14 @@ class Nt008FidelidadeTest {
         assertEquals(0, t.valorRetidoCsll().compareTo(new BigDecimal("2.50")));
         assertEquals(0, t.valorPis().compareTo(new BigDecimal("1.63")));
         assertEquals(0, t.valorCofins().compareTo(new BigDecimal("7.50")));
-        assertEquals("PIS/COFINS Nao Retido", t.descricaoRetencaoPisCofins());
+        assertEquals("PIS/COFINS Não Retidos", t.descricaoRetencaoPisCofins());
     }
 
     @Test
     void leTributacaoMunicipalCompleta() throws Exception {
         Danfse.TributacaoMunicipal t = NfseXmlReader.read(xml()).tributacaoMunicipal();
         assertEquals("Estimativa", t.regimeEspecial());
-        assertEquals("Exigibilidade Suspensa por Decisao Judicial", t.suspensaoExigibilidade());
+        assertEquals("Exigibilidade Suspensa por Decisão Judicial", t.suspensaoExigibilidade());
         assertEquals("0012345-67.2026.8.26.0100", t.numeroProcessoSuspensao());
         assertEquals("Retido pelo Tomador", t.retencaoIssqn());
         assertEquals(0, t.baseCalculo().compareTo(new BigDecimal("240.00")));
@@ -65,9 +65,39 @@ class Nt008FidelidadeTest {
     void leInformacoesComplementaresComPipes() throws Exception {
         String info = NfseXmlReader.read(xml()).informacoesComplementares();
         assertTrue(info.contains("Pagamento via PIX"), "xInfComp presente");
+        // Item 2.4.5: a ordem obrigatoria comeca por "Inf. Cont.:", que prefixa o xInfComp.
+        assertTrue(info.startsWith("Inf. Cont.: "), "prefixo obrigatorio do xInfComp; veio: " + info);
         assertTrue(info.contains("Doc. Tec.: OS-2026-0042"), "idDocTec prefixado");
         assertTrue(info.contains("Inf. A. T. Mun.: Nota fiscal de teste"), "xOutInf prefixado");
         assertTrue(info.contains(" | "), "segmentos separados por pipes");
+    }
+
+    @Test
+    void usaAsDescricoesDoLeiauteNasTabelasDeCodigo() throws Exception {
+        // O item 2.4.5 manda "utilizar a descricao das opcoes previstas no leiaute" em cStat,
+        // finNFSe e tpBM; tpRetPisCofins preve 10 opcoes (0 a 9) e regEspTrib inclui o 9.
+        String base = xml();
+        assertEquals("Isenção", NfseXmlReader.read(base).tributacaoMunicipal().beneficioMunicipal());
+        assertEquals("NFS-e Gerada", NfseXmlReader.read(base).identificacao().situacao());
+        assertEquals("NFS-e Avulsa", NfseXmlReader.read(
+            base.replace("<cStat>100</cStat>", "<cStat>103</cStat>")).identificacao().situacao());
+        assertEquals("NFS-e regular", NfseXmlReader.read(
+            base.replace("</infDPS>", "<IBSCBS><finNFSe>0</finNFSe></IBSCBS></infDPS>"))
+            .identificacao().finalidade());
+        assertEquals("PIS/COFINS/CSLL Retidos", NfseXmlReader.read(
+            base.replace("<tpRetPisCofins>2</tpRetPisCofins>", "<tpRetPisCofins>3</tpRetPisCofins>"))
+            .tributacaoFederal().descricaoRetencaoPisCofins());
+        assertEquals("Outros", NfseXmlReader.read(
+            base.replace("<regEspTrib>2</regEspTrib>", "<regEspTrib>9</regEspTrib>"))
+            .tributacaoMunicipal().regimeEspecial());
+    }
+
+    @Test
+    void codigoForaDaTabelaCaiNoProprioCodigo() throws Exception {
+        // Mesmo fallback dos demais mapeamentos do leitor.
+        assertEquals("42", NfseXmlReader.read(
+            xml().replace("<tpBM>1</tpBM>", "<tpBM>42</tpBM>"))
+            .tributacaoMunicipal().beneficioMunicipal());
     }
 
     @Test
@@ -96,6 +126,48 @@ class Nt008FidelidadeTest {
                     || texto.contains("NAO IDENTIFICADO NA NFS-e"),
                 "bandas de destinatario/intermediario ausentes");
         }
+    }
+
+    @Test
+    void siglaUfAparecePorBlocoQuandoOXmlNaoTrazATagUf() throws Exception {
+        // Itens 2.1.3 a 2.1.6: "Municipio / Sigla UF" e exigido em prestador, tomador,
+        // destinatario e intermediario. No exemplo ficticio so o emitente tem <UF>; o tomador
+        // traz apenas <cMun> em endNac, e a sigla pode ser derivada do codigo IBGE.
+        String html = DanfseHtmlRenderer.render(
+            NfseXmlReader.read(NfseXmlReaderTest.xmlExemplo()), null);
+        // Verifica o bloco do tomador especificamente: contar ocorrencias no documento inteiro
+        // deixaria o teste passar mesmo se so o tomador regredisse.
+        int inicio = html.indexOf("TOMADOR / ADQUIRENTE");
+        assertTrue(inicio > 0, "bloco do tomador nao encontrado");
+        int fim = html.indexOf("DESTINATÁRIO", inicio);
+        String blocoTomador = html.substring(inicio, fim > 0 ? fim : html.length());
+        assertTrue(blocoTomador.contains("Sao Paulo / SP"),
+            "o tomador tem apenas cMun no endNac; a sigla deve vir do codigo IBGE");
+    }
+
+    @Test
+    void siglaUfNoLocalDaPrestacaoNoIssqnENoIbsCbs() throws Exception {
+        // Itens 2.1.7, 2.1.8 e 2.1.10: os rotulos prometem "Sigla UF", mas o valor saia sem ela.
+        Danfse d = NfseXmlReader.read(NfseXmlReaderTest.xmlExemplo());
+        assertEquals("3550308", d.servico().codigoLocalPrestacao(), "codigo do local da prestacao");
+        assertEquals("3550308", d.tributacaoMunicipal().codigoMunicipioIncidencia(),
+            "codigo do municipio de incidencia do ISSQN");
+
+        String html = DanfseHtmlRenderer.render(d, null);
+        int ocorrencias = html.split("Sao Paulo / SP", -1).length - 1;
+        assertTrue(ocorrencias >= 4,
+            "prestador, tomador, local da prestacao e incidencia do ISSQN; veio " + ocorrencias);
+    }
+
+    @Test
+    void siglaUfNoBlocoIbsCbs() throws Exception {
+        String xml;
+        try (var in = Nt008FidelidadeTest.class.getResourceAsStream("/nfse-exemplo-ibscbs.xml")) {
+            xml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        String html = DanfseHtmlRenderer.render(NfseXmlReader.read(xml), null);
+        assertTrue(html.contains("3550308 / Sao Paulo / SP"),
+            "codigo IBGE, municipio e sigla no bloco IBS/CBS");
     }
 
     @Test
