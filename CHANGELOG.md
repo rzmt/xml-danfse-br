@@ -1,6 +1,6 @@
 # Changelog
 
-## Não publicado
+## 0.10.0 — 2026-12-11
 
 Correções de conformidade com a NT 008/2026 v1.02. Detalhes em `docs/nt008-checklist.md`.
 

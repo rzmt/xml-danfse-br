@@ -26,13 +26,13 @@ seus com a CLI abaixo.
 <dependency>
     <groupId>io.github.rzmt</groupId>
     <artifactId>xml-danfse-br</artifactId>
-    <version>0.9.0</version>
+    <version>0.10.0</version>
 </dependency>
 ```
 
 ```kotlin
 // Gradle
-implementation("io.github.rzmt:xml-danfse-br:0.9.0")
+implementation("io.github.rzmt:xml-danfse-br:0.10.0")
 ```
 
 ## Uso
