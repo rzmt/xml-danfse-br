@@ -56,7 +56,8 @@ public final class DanfseGenerator {
         // QR em bitmap de 300 px para nitidez de impressao; o CSS fixa 1,52 x 1,52 cm (NT 008).
         String qr = danfse.chaveAcesso() == null
             ? null
-            : QrCodeGenerator.dataUri(QrCodeGenerator.consultaUrl(danfse.chaveAcesso(), producao), 300);
+            : QrCodeGenerator.dataUriSemMargem(
+                QrCodeGenerator.consultaUrl(danfse.chaveAcesso(), producao), 300);
         String html = DanfseHtmlRenderer.render(danfse, qr, logoOficial(),
             config == null ? DanfseConfig.vazio() : config);
         try {

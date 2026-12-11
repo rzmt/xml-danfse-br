@@ -756,7 +756,11 @@ public final class DanfseHtmlRenderer {
             .qr { width: 1.52cm; height: 1.52cm; margin: 4pt; }
             .qrtxt { font-size: 6pt; text-align: left; margin-top: 2pt; }
             .descserv { height: 3.0cm; }
-            .infocompl { height: 5.2cm; }
+            /* 0,39cm e a altura minima do quadro na tabela do item 2.4.5. O quadro e o ultimo da
+               moldura, que ocupa a pagina inteira, entao ele cresce ate o pe da pagina quando sobra
+               espaco. Com uma altura fixa maior, uma nota com todos os blocos preenchidos passava
+               de uma pagina. */
+            .infocompl { height: 0.39cm; }
             """;
     }
 }

@@ -12,7 +12,7 @@ Legenda de status: ✅ implementado · 🟡 parcial · ❌ pendente
 | G1 | Campos representam o conteúdo das TAGs XML; **não imprimir informação que não conste do XML** (2.1) | ✅ |
 | G2 | Campos sem informação no XML → preencher com traço `-` (Nota 12) | ✅ |
 | G3 | Conteúdo que exceda o campo → reticências `...` (2.1, notas do 2.4.5) | ✅ |
-| G4 | **Página única obrigatória** (2.2) | ✅ (testado) |
+| G4 | **Página única obrigatória** (2.2) | ✅ `PaginaUnicaTest` cobre os exemplos e a nota com todos os blocos preenchidos (tomador, destinatário e intermediário com razão social em duas linhas, ISSQN completo, tributação federal e IBS/CBS). Texto que excede os limites dos campos continua podendo passar de uma página |
 | G5 | A4 retrato mínimo, 210×297mm (2.2.1) | ✅ |
 | G6 | Margens entre corpo impresso e borda do papel: mín 0,15cm, máx 0,20cm em cada lado (2.2.2) | ✅ moldura ocupa a página inteira; `MargensTest` mede os quatro lados e verifica que o último quadro absorve a altura de blocos suprimidos |
 | G7 | Linhas divisórias dos blocos: 0,5pt; borda da página: 1pt (2.2.3) | ✅ |

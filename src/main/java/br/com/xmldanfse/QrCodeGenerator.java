@@ -35,17 +35,44 @@ public final class QrCodeGenerator {
     }
 
     /**
-     * Retorna o QR como data URI ({@code data:image/png;base64,...}) pronto para um <img src>.
+     * Retorna o QR como data URI ({@code data:image/png;base64,...}) pronto para um <img src>,
+     * com a zona de silencio (margem branca) embutida e o lado exatamente em {@code tamanhoPx}.
      *
-     * <p>O bitmap contem apenas o simbolo, sem quiet zone: o tamanho aplicado na renderizacao
-     * vale para a area escura, que e o que a NT 008 mede (item 2.4.3).
+     * <p>E o metodo para quem imprime o QR fora do DANFSe, como num comprovante: a margem branca
+     * garante a leitura mesmo com outro conteudo encostado na imagem.
+     */
+    public static String dataUri(String conteudo, int tamanhoPx) {
+        try {
+            QRCodeWriter writer = new QRCodeWriter();
+            Map<EncodeHintType, Object> hints = Map.of(
+                EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M,
+                EncodeHintType.MARGIN, 1,
+                EncodeHintType.CHARACTER_SET, "UTF-8"
+            );
+            BitMatrix matrix = writer.encode(conteudo, BarcodeFormat.QR_CODE, tamanhoPx, tamanhoPx, hints);
+            BufferedImage image = new BufferedImage(tamanhoPx, tamanhoPx, BufferedImage.TYPE_INT_RGB);
+            for (int x = 0; x < tamanhoPx; x++) {
+                for (int y = 0; y < tamanhoPx; y++) {
+                    image.setRGB(x, y, matrix.get(x, y) ? 0x000000 : 0xFFFFFF);
+                }
+            }
+            return png(image);
+        } catch (Exception exception) {
+            throw new DanfseException("Nao foi possivel gerar o QR Code do DANFSe.", exception);
+        }
+    }
+
+    /**
+     * Retorna o QR como data URI contendo apenas o simbolo, sem zona de silencio. E o que o DANFSe
+     * usa: o tamanho aplicado na renderizacao vale para a area escura, que e o que a NT 008 mede
+     * (item 2.4.3), e a zona de silencio volta como margem do elemento.
      *
      * @param tamanhoPx alvo em pixels, nao medida exata. O lado final e um multiplo inteiro do
      *     numero de modulos, para nao borrar o simbolo, e portanto costuma ficar um pouco abaixo
      *     do alvo. Se o alvo for menor que o numero de modulos, o bitmap sai com um pixel por
      *     modulo e fica maior que o pedido.
      */
-    public static String dataUri(String conteudo, int tamanhoPx) {
+    public static String dataUriSemMargem(String conteudo, int tamanhoPx) {
         try {
             QRCodeWriter writer = new QRCodeWriter();
             // MARGIN=0 e tamanho 0: o zxing devolve a matriz no tamanho natural, um pixel por
@@ -68,11 +95,15 @@ public final class QrCodeGenerator {
                     image.setRGB(x, y, matrix.get(x / escala, y / escala) ? 0x000000 : 0xFFFFFF);
                 }
             }
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            ImageIO.write(image, "png", out);
-            return "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());
+            return png(image);
         } catch (Exception exception) {
             throw new DanfseException("Nao foi possivel gerar o QR Code do DANFSe.", exception);
         }
+    }
+
+    private static String png(BufferedImage image) throws java.io.IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());
     }
 }

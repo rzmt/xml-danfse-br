@@ -44,7 +44,7 @@ class QrCodeGeneratorTest {
         // zone ou padding, o tamanho fixado no CSS se aplica a area maior e o simbolo fica menor.
         for (boolean producao : new boolean[] {true, false}) {
             BufferedImage img = decodificar(
-                QrCodeGenerator.dataUri(QrCodeGenerator.consultaUrl(CHAVE, producao), 300));
+                QrCodeGenerator.dataUriSemMargem(QrCodeGenerator.consultaUrl(CHAVE, producao), 300));
             int[] bb = caixaEscura(img);
             assertEquals(0, bb[0], "borda esquerda sem margem branca (producao=" + producao + ")");
             assertEquals(0, bb[1], "borda superior sem margem branca (producao=" + producao + ")");
@@ -56,7 +56,7 @@ class QrCodeGeneratorTest {
     @Test
     void bitmapEQuadradoEProximoDoTamanhoPedido() throws Exception {
         BufferedImage img = decodificar(
-            QrCodeGenerator.dataUri(QrCodeGenerator.consultaUrl(CHAVE, true), 300));
+            QrCodeGenerator.dataUriSemMargem(QrCodeGenerator.consultaUrl(CHAVE, true), 300));
         assertEquals(img.getWidth(), img.getHeight(), "o simbolo do QR e quadrado");
         assertTrue(img.getWidth() >= 200 && img.getWidth() <= 300,
             "escala inteira de modulos proxima de 300 px; veio " + img.getWidth());
@@ -65,6 +65,31 @@ class QrCodeGeneratorTest {
     @Test
     void qrContinuaLegivelAposMudancaDeEscala() throws Exception {
         // Garante que o bitmap ainda decodifica para a URL de consulta.
+        BufferedImage img = decodificar(
+            QrCodeGenerator.dataUriSemMargem(QrCodeGenerator.consultaUrl(CHAVE, true), 300));
+        int[] pixels = img.getRGB(0, 0, img.getWidth(), img.getHeight(), null, 0, img.getWidth());
+        var fonte = new com.google.zxing.RGBLuminanceSource(img.getWidth(), img.getHeight(), pixels);
+        var bitmap = new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(fonte));
+        var resultado = new com.google.zxing.qrcode.QRCodeReader().decode(bitmap);
+        assertEquals(QrCodeGenerator.consultaUrl(CHAVE, true), resultado.getText());
+    }
+
+    @Test
+    void dataUriMantemAZonaDeSilencioEOTamanhoPedido() throws Exception {
+        // Contrato do metodo publico usado fora do DANFSe (ex.: QR impresso num comprovante):
+        // lado exato e margem branca em volta do simbolo.
+        BufferedImage img = decodificar(
+            QrCodeGenerator.dataUri(QrCodeGenerator.consultaUrl(CHAVE, true), 300));
+        assertEquals(300, img.getWidth());
+        assertEquals(300, img.getHeight());
+        int[] bb = caixaEscura(img);
+        assertTrue(bb[0] > 0 && bb[1] > 0, "margem branca a esquerda e acima do simbolo");
+        assertTrue(bb[2] < img.getWidth() - 1 && bb[3] < img.getHeight() - 1,
+            "margem branca a direita e abaixo do simbolo");
+    }
+
+    @Test
+    void dataUriComMargemContinuaLegivel() throws Exception {
         BufferedImage img = decodificar(
             QrCodeGenerator.dataUri(QrCodeGenerator.consultaUrl(CHAVE, true), 300));
         int[] pixels = img.getRGB(0, 0, img.getWidth(), img.getHeight(), null, 0, img.getWidth());
