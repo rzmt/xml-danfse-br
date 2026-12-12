@@ -9,7 +9,7 @@
 
 > ⚠️ **A API oficial de geração do DANFSe será desligada em 03/08/2026** (NT SE/CGNFS-e nº 008/2026,
 > v1.02). A partir daí, **cada sistema emissor/ERP é responsável por gerar o próprio PDF** a partir
-> do XML da NFS-e. Esta biblioteca faz exatamente isso — é a única disponível no Maven Central.
+> do XML da NFS-e. Esta biblioteca faz exatamente isso.
 
 ## Exemplo do PDF gerado
 
@@ -88,7 +88,7 @@ Status detalhado item a item: [`docs/nt008-checklist.md`](docs/nt008-checklist.m
 
 | Projeto | Linguagem | Observações |
 |---|---|---|
-| **xml-danfse-br** (este) | **Java** | única lib DANFSe no Maven Central; CLI standalone |
+| **xml-danfse-br** (este) | **Java** | biblioteca dedicada só ao DANFSe, no Maven Central; CLI standalone |
 | [BrazilFiscalReport](https://github.com/Engenere/BrazilFiscalReport) | Python | DANFE/DACTE/DANFSE |
 | [danfse-nacional](https://github.com/CristianoMZN/danfse-nacional) | PHP | sem dependências de framework |
 | [danfse-pdf-generator](https://www.npmjs.com/package/danfse-pdf-generator) | Node.js | via pdfmake |
