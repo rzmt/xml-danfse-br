@@ -2,8 +2,14 @@
 
 ## 0.10.1 — 2026-12-15
 
-Correções na leitura do XML. O modelo impresso continua o "DANFSe v2.0" da NT 008 v1.02, e os records
-`Danfse.*` têm a mesma forma da 0.10.0.
+Correções na leitura do XML. O modelo impresso continua o "DANFSe v2.0" da NT 008 v1.02.
+
+### Para quem usa os records `Danfse.*` direto
+Os campos são os mesmos da 0.10.0, mas três valores podem surpreender:
+- `tributacaoMunicipal()` vem nulo quando a nota não traz `tribMun` nem ISSQN calculado;
+- `ibsCbs().exclusoesReducoesBase()` pode vir negativo, por causa do ajuste de comércio exterior do leiaute
+  1.02. O PDF imprime sem o sinal, como pede a NT;
+- `destinatario()` repete o tomador quando `indDest` = 0, em vez de vir nulo.
 
 ### Leiaute 1.02 (NT 009)
 O leiaute 1.02 está em produção desde 08/12/2026, ao lado do 1.01, e mudou campos de lugar ou de nome. A
@@ -22,8 +28,7 @@ inscrição do imóvel saíam em branco, e os totais de ajuste saíam errados. A
 - O valor de reembolso, repasse ou ressarcimento (`vCalcReeRepRes`) não entrava em "Total
   Deduções/Reduções" nem em "Exclusões e Reduções da Base de Cálculo". Também desde a 0.9.0.
 - Com `indDest` = 0, o PDF dizia "DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO". Agora sai "O DESTINATÁRIO É
-  O PRÓPRIO TOMADOR/ADQUIRENTE DA OPERAÇÃO", como pede a Nota 3 do item 2.4.5, e `destinatario()` no
-  modelo repete o tomador em vez de ser nulo.
+  O PRÓPRIO TOMADOR/ADQUIRENTE DA OPERAÇÃO", como pede a Nota 3 do item 2.4.5.
 - Endereço no exterior passa a mostrar a cidade (`xCidade`).
 - Na nota emitida pelo tomador ou pelo intermediário, o bloco do prestador trazia os dados de quem emitiu.
 - Inscrição municipal, telefone e e-mail do prestador informados só na DPS passam a aparecer.

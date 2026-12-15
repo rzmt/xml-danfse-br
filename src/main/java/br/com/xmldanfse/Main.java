@@ -129,7 +129,7 @@ public final class Main {
     private static void ajuda() {
         System.out.println("""
             xml-danfse-br — gera o PDF do DANFSe a partir do XML autorizado da NFS-e Nacional
-            (modelo oficial da NT 008/2026)
+            (modelo DANFSe v2.0, da NT 008/2026 v1.02)
 
             uso:
               java -jar xml-danfse-br-cli.jar <nota.xml> [opcoes]

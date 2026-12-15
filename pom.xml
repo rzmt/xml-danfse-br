@@ -9,7 +9,7 @@
     <packaging>jar</packaging>
 
     <name>xml-danfse-br</name>
-    <description>Gera o DANFSe (PDF) localmente a partir do XML autorizado da NFS-e Nacional (NT 008/2026).</description>
+    <description>Gera o DANFSe (PDF) localmente a partir do XML autorizado da NFS-e Nacional, no modelo DANFSe v2.0 da NT 008/2026 v1.02.</description>
     <url>https://github.com/rzmt/xml-danfse-br</url>
 
     <licenses>

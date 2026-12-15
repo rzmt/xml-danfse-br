@@ -1,6 +1,6 @@
 # xml-danfse-br
 
-**Converte o XML autorizado da NFS-e Nacional no PDF do DANFSe — 100% local, seguindo o modelo oficial da NT 008/2026.**
+**Converte o XML autorizado da NFS-e Nacional no PDF do DANFSe, localmente, no modelo "DANFSe v2.0" da NT 008/2026 (v1.02).**
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.rzmt/xml-danfse-br)](https://central.sonatype.com/artifact/io.github.rzmt/xml-danfse-br)
 [![CI](https://github.com/rzmt/xml-danfse-br/actions/workflows/ci.yml/badge.svg)](https://github.com/rzmt/xml-danfse-br/actions/workflows/ci.yml)
