@@ -8,7 +8,8 @@ import java.time.OffsetDateTime;
  * Modelo do DANFSe, extraido do XML autorizado da NFS-e ({@code <NFSe><infNFSe>}), com os blocos
  * do modelo oficial da NT 008/2026 (Anexo I). Campos tipados; a formatacao (mascaras, R$, datas)
  * e o preenchimento de "-" ausentes ficam no {@link DanfseHtmlRenderer}. Campos opcionais podem
- * ser {@code null}.
+ * ser {@code null}. Quando o XML diz que o destinatario e o proprio tomador (indDest=0),
+ * {@code destinatario} repete {@code tomador}.
  */
 public record Danfse(
     String chaveAcesso,
@@ -45,7 +46,10 @@ public record Danfse(
     ) {
     }
 
-    /** Prestador, tomador, destinatario ou intermediario. Documento sem mascara (so digitos). */
+    /**
+     * Prestador, tomador, destinatario ou intermediario. Documento sem mascara; o CNPJ pode ter
+     * letras no leiaute 1.02.
+     */
     public record Pessoa(
         String cnpj,
         String cpf,
@@ -124,7 +128,10 @@ public record Danfse(
     ) {
     }
 
-    /** Bloco "Tributacao IBS/CBS" (2.1.10, NT 009 — best-effort ate o leiaute entrar em producao). */
+    /**
+     * Bloco "Tributacao IBS/CBS" (2.1.10). {@code exclusoesReducoesBase} e a soma com sinal: o ajuste
+     * de comercio exterior do leiaute 1.02 pode deixa-la negativa.
+     */
     public record IbsCbs(
         String cst,
         String classificacaoTributaria,

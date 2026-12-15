@@ -22,9 +22,13 @@ import org.w3c.dom.NodeList;
  * municipios por nome, valores apurados, IBS/CBS totais) com a DPS embutida (prestador, tomador,
  * intermediario, servico, tributacao declarada). DOM do JDK (sem libs).
  *
- * <p>A navegacao usa filhos diretos ({@code child}/{@code descend}) nos pontos onde o mesmo nome
- * existe em niveis diferentes (ex.: {@code valores} e {@code IBSCBS} existem em infNFSe e em
- * infDPS) e busca em profundidade apenas dentro de escopos pequenos e sem ambiguidade.
+ * <p>A navegacao usa filhos diretos ({@code child}) nos pontos onde o mesmo nome existe em niveis
+ * diferentes (ex.: {@code valores} e {@code IBSCBS} existem em infNFSe e em infDPS) e busca em
+ * profundidade apenas dentro de escopos pequenos e sem ambiguidade.
+ *
+ * <p>Le os leiautes 1.01 e 1.02 (NT 009), que convivem em producao desde 08/12/2026. O 1.02 mudou
+ * alguns campos de lugar ou de nome; nesses pontos o leitor procura o caminho do 1.02 e, se nao
+ * achar, o do 1.01. O atributo {@code versao} nao entra na decisao.
  */
 public final class NfseXmlReader {
 
@@ -54,19 +58,19 @@ public final class NfseXmlReader {
             Element tribFed = child(trib, "tribFed");
             Element totTrib = child(trib, "totTrib");
             Element ibsCbsDps = child(dps, "IBSCBS");
-            Element dest = child(ibsCbsDps, "dest");
             Map<String, String> municipios = mapaMunicipios(infNfse, dps, serv, ibsCbsNfse);
+            Danfse.Pessoa tomador = pessoa(toma, null, municipios);
 
             return new Danfse(
                 chaveAcesso(infNfse),
                 homologacao(dps),
                 identificacao(infNfse, dps, ibsCbsDps),
-                pessoa(emit, prest, municipios),
-                pessoa(toma, null, municipios),
-                pessoa(dest, null, municipios),
+                prestador(emit, prest, childText(dps, "tpEmit"), municipios),
+                tomador,
+                destinatario(dps, ibsCbsDps, tomador, municipios),
                 pessoa(interm, null, municipios),
                 servico(infNfse, serv),
-                tributacaoMunicipal(infNfse, valoresNfse, dps, valoresDps, tribMun, prest),
+                tributacaoMunicipal(infNfse, valoresNfse, ibsCbsNfse, valoresDps, tribMun, prest),
                 tributacaoFederal(tribFed),
                 ibsCbs(ibsCbsNfse, ibsCbsDps, valoresNfse, valoresDps, tribFed),
                 valores(valoresNfse, valoresDps),
@@ -125,7 +129,8 @@ public final class NfseXmlReader {
             offsetOrNull(childText(dps, "dhEmi")),
             emitente(childText(dps, "tpEmit")),
             situacao(childText(infNfse, "cStat")),
-            finalidade(childText(ibsCbsDps, "finNFSe")),
+            // 1.02: infDPS/finNFSe; 1.01: infDPS/IBSCBS/finNFSe.
+            finalidade(primeiroNaoVazio(childText(dps, "finNFSe"), childText(ibsCbsDps, "finNFSe"))),
             childText(infNfse, "xLocEmi"),
             ambienteGerador(childText(infNfse, "ambGer")),
             tipoAmbiente(childText(dps, "tpAmb")),
@@ -134,15 +139,42 @@ public final class NfseXmlReader {
     }
 
     /**
-     * Prestador (emit do infNFSe + regTrib da DPS) ou tomador/destinatario/intermediario (escopo
-     * proprio da DPS). No emit o endereco fica direto em enderNac; nos demais ha um <end> com
-     * endNac/endExt aninhado.
+     * A NT 008 aponta o prestador em infDPS/prest. Quando ele mesmo emite (tpEmit=1), a DPS costuma
+     * trazer so o documento, e nome e endereco ficam em infNFSe/emit: emit e a fonte principal e
+     * prest completa o que faltar. Quando quem emite e o tomador ou o intermediario (tpEmit 2 ou 3),
+     * emit descreve essa outra pessoa, e vale apenas o prest.
      */
-    private static Danfse.Pessoa pessoa(Element escopo, Element prestRegTrib, Map<String, String> municipios) {
+    private static Danfse.Pessoa prestador(Element emit, Element prest, String tpEmit,
+            Map<String, String> municipios) {
+        boolean emitidaPorOutro = "2".equals(tpEmit) || "3".equals(tpEmit);
+        return pessoa(emitidaPorOutro || emit == null ? prest : emit, prest, municipios);
+    }
+
+    /**
+     * Destinatario da operacao: infDPS/dest no 1.02, infDPS/IBSCBS/dest no 1.01. Com indDest=0 o
+     * destinatario e o proprio tomador e o grupo dest nao vem no XML; o modelo repete o tomador para
+     * o DANFSe imprimir a linha da Nota 3 do item 2.4.5, e nao a de destinatario nao identificado.
+     */
+    private static Danfse.Pessoa destinatario(Element dps, Element ibsCbsDps, Danfse.Pessoa tomador,
+            Map<String, String> municipios) {
+        Element dest = primeiroNaoNulo(child(dps, "dest"), child(ibsCbsDps, "dest"));
+        if (dest != null) {
+            return pessoa(dest, null, municipios);
+        }
+        String indDest = primeiroNaoVazio(childText(dps, "indDest"), childText(ibsCbsDps, "indDest"));
+        return "0".equals(indDest) ? tomador : null;
+    }
+
+    /**
+     * Pessoa a partir do seu grupo no XML. No emit o endereco fica direto em enderNac; nos demais ha
+     * um <end> com endNac/endExt aninhado. O {@code prest} so e informado para o prestador: traz o
+     * regime tributario e completa inscricao, telefone e e-mail ausentes do grupo principal.
+     */
+    private static Danfse.Pessoa pessoa(Element escopo, Element prest, Map<String, String> municipios) {
         if (escopo == null) {
             return null;
         }
-        Element regTrib = prestRegTrib == null ? null : child(prestRegTrib, "regTrib");
+        Element regTrib = child(prest, "regTrib");
         Danfse.Endereco endereco;
         Element enderNac = child(escopo, "enderNac");
         if (enderNac != null) {
@@ -156,10 +188,10 @@ public final class NfseXmlReader {
             childText(escopo, "CNPJ"),
             childText(escopo, "CPF"),
             childText(escopo, "NIF"),
-            childText(escopo, "IM"),
+            primeiroNaoVazio(childText(escopo, "IM"), childText(prest, "IM")),
             childText(escopo, "xNome"),
-            childText(escopo, "fone"),
-            childText(escopo, "email"),
+            primeiroNaoVazio(childText(escopo, "fone"), childText(prest, "fone")),
+            primeiroNaoVazio(childText(escopo, "email"), childText(prest, "email")),
             endereco,
             simplesNacional(childText(regTrib, "opSimpNac")),
             regimeApuracao(childText(regTrib, "regApTribSN"))
@@ -168,7 +200,8 @@ public final class NfseXmlReader {
 
     private static Danfse.Endereco endereco(Element escopo, Element nac, Map<String, String> municipios) {
         String cMun = childText(nac, "cMun");
-        String nomeMun = cMun != null ? municipios.getOrDefault(cMun, cMun) : null;
+        // No exterior (endExt) nao ha codigo IBGE: a NT manda usar o nome da cidade, xCidade.
+        String nomeMun = cMun != null ? municipios.getOrDefault(cMun, cMun) : childText(nac, "xCidade");
         return new Danfse.Endereco(
             childText(escopo, "xLgr"),
             childText(escopo, "nro"),
@@ -199,12 +232,15 @@ public final class NfseXmlReader {
     }
 
     private static Danfse.TributacaoMunicipal tributacaoMunicipal(Element infNfse, Element valoresNfse,
-            Element dps, Element valoresDps, Element tribMun, Element prest) {
-        if (tribMun == null && valoresNfse == null) {
+            Element ibsCbsNfse, Element valoresDps, Element tribMun, Element prest) {
+        // No 1.02 o grupo trib e opcional: sem tribMun a operacao nao esta sujeita ao ISSQN (codigos 99)
+        // e o DANFSe imprime a linha da Nota 4. Se a NFS-e apurou ISSQN, o bloco sai mesmo assim.
+        if (tribMun == null && childText(valoresNfse, "vISSQN") == null) {
             return null;
         }
         Element exigSusp = child(tribMun, "exigSusp");
         Element bm = child(tribMun, "BM");
+        Element vAjusteBc = child(valoresDps, "vAjusteBC");
         Element vDedRed = child(valoresDps, "vDedRed");
         Element regTrib = child(prest, "regTrib");
         return new Danfse.TributacaoMunicipal(
@@ -218,9 +254,13 @@ public final class NfseXmlReader {
             childText(exigSusp, "nProcesso"),
             beneficioMunicipal(childText(valoresNfse, "tpBM")),
             primeiroDecimal(childText(valoresNfse, "vCalcBM"), childText(bm, "vRedBCBM")),
+            // Item 2.4.5: o valor informado na DPS "ou" o calculado na NFS-e, "+" o ajuste do IBS/CBS.
+            // O 1.02 renomeou vDR, vCalcDR e vCalcReeRepRes.
             somaOuNull(
-                primeiroDecimal(childText(vDedRed, "vDR"), childText(valoresNfse, "vCalcDR")),
-                decimalOrNull(childText(valoresNfse, "vCalcReeRepRes"))),
+                primeiroDecimal(
+                    childText(vAjusteBc, "vAjusteBCISSQN"), childText(vDedRed, "vDR"),
+                    childText(valoresNfse, "vCalcAjusteBCISSQN"), childText(valoresNfse, "vCalcDR")),
+                ajusteBaseIbsCbs(ibsCbsNfse)),
             decimalOrNull(text(child(valoresDps, "vDescCondIncond"), "vDescIncond")),
             decimalOrNull(childText(valoresNfse, "vBC")),
             decimalOrNull(childText(valoresNfse, "pAliqAplic")),
@@ -247,26 +287,39 @@ public final class NfseXmlReader {
     }
 
     /**
-     * IBS/CBS (NT 009, best-effort ate o leiaute entrar em producao): o declarado fica na DPS
-     * (CST, cClassTrib, cIndOp) e o apurado no infNFSe (totCIBS, aliquotas, vTotNF). A "Exclusoes e
-     * Reducoes da Base de Calculo" e o somatorio definido no item 2.4.5 da NT 008.
+     * Reembolso, repasse ou ressarcimento fora da base do IBS/CBS, apurado em infNFSe/IBSCBS/valores:
+     * vCalcAjusteBCIBSCBS no 1.02, vCalcReeRepRes no 1.01.
+     */
+    private static BigDecimal ajusteBaseIbsCbs(Element ibsCbsNfse) {
+        Element valores = child(ibsCbsNfse, "valores");
+        return primeiroDecimal(childText(valores, "vCalcAjusteBCIBSCBS"), childText(valores, "vCalcReeRepRes"));
+    }
+
+    /**
+     * IBS/CBS: o declarado fica na DPS (CST, cClassTrib, cIndOp) e o apurado no infNFSe (totCIBS,
+     * aliquotas, vTotNF). A "Exclusoes e Reducoes da Base de Calculo" e o somatorio definido no item
+     * 2.4.5 da NT 008. O ajuste de comercio exterior (vAjusteBCIBSCBSComExt, so no 1.02) entra na soma
+     * com o proprio sinal, como manda a v1.03 da NT, entao o total pode ser negativo.
      */
     private static Danfse.IbsCbs ibsCbs(Element ibsCbsNfse, Element ibsCbsDps,
             Element valoresNfse, Element valoresDps, Element tribFed) {
         if (ibsCbsNfse == null && ibsCbsDps == null) {
             return null;
         }
-        Element gIbsCbs = ibsCbsDps == null ? null : firstByLocalName(ibsCbsDps, "gIBSCBS");
+        // CST e cClassTrib: direto em trib no 1.02, dentro de trib/gIBSCBS no 1.01.
+        Element tribIbsCbs = child(child(ibsCbsDps, "valores"), "trib");
+        Element gIbsCbs = firstByLocalName(ibsCbsDps, "gIBSCBS");
         Element piscofins = child(tribFed, "piscofins");
         BigDecimal exclusoes = somaOuNull(
             decimalOrNull(text(child(valoresDps, "vDescCondIncond"), "vDescIncond")),
-            decimalOrNull(childText(valoresNfse, "vCalcReeRepRes")),
+            ajusteBaseIbsCbs(ibsCbsNfse),
             decimalOrNull(childText(valoresNfse, "vISSQN")),
             decimalOrNull(childText(piscofins, "vPis")),
-            decimalOrNull(childText(piscofins, "vCofins")));
+            decimalOrNull(childText(piscofins, "vCofins")),
+            decimalOrNull(childText(child(valoresDps, "vAjusteBC"), "vAjusteBCIBSCBSComExt")));
         return new Danfse.IbsCbs(
-            text(gIbsCbs, "CST"),
-            text(gIbsCbs, "cClassTrib"),
+            primeiroNaoVazio(childText(tribIbsCbs, "CST"), childText(gIbsCbs, "CST")),
+            primeiroNaoVazio(childText(tribIbsCbs, "cClassTrib"), childText(gIbsCbs, "cClassTrib")),
             childText(ibsCbsDps, "cIndOp"),
             text(ibsCbsNfse, "cLocalidadeIncid"),
             text(ibsCbsNfse, "xLocalidadeIncid"),
@@ -339,14 +392,25 @@ public final class NfseXmlReader {
         add(partes, "NFS-e Subst.: ", childText(subst, "chSubstda"));
         add(partes, "Doc. Ref.: ", text(infoCompl, "docRef"));
         add(partes, "Cod. Obra: ", primeiroNaoVazio(childText(obra, "cObra"), text(serv, "cObra")));
-        add(partes, "Insc. Imob.: ",
-            primeiroNaoVazio(text(serv, "inscImobFisc"), childText(imovel, "inscImobFisc")));
+        add(partes, "Insc. Imob.: ", primeiroNaoVazio(text(serv, "inscImobFisc"), inscricaoDoImovel(imovel)));
         add(partes, "Cod. Evt.: ", text(serv, "idAtvEvt"));
         add(partes, "Doc. Tec.: ", text(infoCompl, "idDocTec"));
         add(partes, "Núm. Ped.: ", childText(infoCompl, "xPed"));
         add(partes, "Item Ped.: ", juntarVirgula(childTexts(child(infoCompl, "gItemPed"), "xItemPed")));
-        add(partes, "Inf. A. T. Mun.: ", childText(valoresNfse, "xOutInf"));
+        // O leiaute traz xOutInf direto em infNFSe; a leitura em valores, usada ate a 0.10.0, fica como
+        // alternativa.
+        add(partes, "Inf. A. T. Mun.: ",
+            primeiroNaoVazio(childText(infNfse, "xOutInf"), childText(valoresNfse, "xOutInf")));
         return partes.isEmpty() ? null : String.join(" | ", partes);
+    }
+
+    /** No 1.01 o imovel tem uma inscricao; no 1.02 ha uma por unidade (gUnidImob, ate 99). */
+    private static String inscricaoDoImovel(Element imovel) {
+        List<String> inscricoes = childTexts(imovel, "inscImobFisc");
+        for (Element unidade : children(imovel, "gUnidImob")) {
+            inscricoes.addAll(childTexts(unidade, "inscImobFisc"));
+        }
+        return juntarVirgula(inscricoes);
     }
 
     private static void add(List<String> partes, String prefixo, String valor) {
@@ -559,16 +623,23 @@ public final class NfseXmlReader {
 
     /** Filho DIRETO por local name (sem descer na arvore) — seguro para nomes repetidos em niveis. */
     private static Element child(Element scope, String localName) {
+        List<Element> filhos = children(scope, localName);
+        return filhos.isEmpty() ? null : filhos.get(0);
+    }
+
+    /** Todos os filhos DIRETOS com o local name informado, na ordem do XML. */
+    private static List<Element> children(Element scope, String localName) {
+        List<Element> filhos = new ArrayList<>();
         if (scope == null) {
-            return null;
+            return filhos;
         }
         NodeList children = scope.getChildNodes();
         for (int i = 0; i < children.getLength(); i++) {
             if (children.item(i) instanceof Element element && localName.equals(localName(element))) {
-                return element;
+                filhos.add(element);
             }
         }
-        return null;
+        return filhos;
     }
 
     /** Texto de um filho DIRETO. */
@@ -579,16 +650,10 @@ public final class NfseXmlReader {
     /** Texto de todos os filhos diretos com o localName informado (ex.: xItemPed, ate 99x). */
     private static List<String> childTexts(Element scope, String localName) {
         List<String> valores = new ArrayList<>();
-        if (scope == null) {
-            return valores;
-        }
-        NodeList children = scope.getChildNodes();
-        for (int i = 0; i < children.getLength(); i++) {
-            if (children.item(i) instanceof Element element && localName.equals(localName(element))) {
-                String texto = textOf(element);
-                if (texto != null && !texto.isBlank()) {
-                    valores.add(texto.trim());
-                }
+        for (Element element : children(scope, localName)) {
+            String texto = textOf(element);
+            if (texto != null) {
+                valores.add(texto);
             }
         }
         return valores;
@@ -644,8 +709,13 @@ public final class NfseXmlReader {
         return a != null && !a.isBlank() ? a : b;
     }
 
-    private static BigDecimal primeiroDecimal(String a, String b) {
-        return a != null ? decimalOrNull(a) : decimalOrNull(b);
+    private static BigDecimal primeiroDecimal(String... valores) {
+        for (String valor : valores) {
+            if (valor != null) {
+                return decimalOrNull(valor);
+            }
+        }
+        return null;
     }
 
     /** Soma ignorando nulls; retorna null se TODAS as parcelas forem null (campo ausente -> "-"). */

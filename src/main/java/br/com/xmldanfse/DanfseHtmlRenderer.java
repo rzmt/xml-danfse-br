@@ -122,10 +122,20 @@ public final class DanfseHtmlRenderer {
         if (id == null || id.municipioEmissao() == null) {
             return null;
         }
-        String uf = d.prestador() != null && d.prestador().endereco() != null
-            ? d.prestador().endereco().uf()
-            : null;
+        String uf = ufDoEmitente(d);
         return uf == null ? id.municipioEmissao() : id.municipioEmissao() + " - " + uf;
+    }
+
+    /** O cabecalho traz o municipio de quem emitiu, que pode ser o tomador ou o intermediario. */
+    private static String ufDoEmitente(Danfse d) {
+        String emitente = d.identificacao().emitente();
+        Danfse.Pessoa p = "Tomador".equals(emitente) ? d.tomador()
+            : "Intermediário".equals(emitente) ? d.intermediario()
+            : d.prestador();
+        if (p == null || p.endereco() == null) {
+            return null;
+        }
+        return primeiro(p.endereco().uf(), MunicipioResolver.uf(p.endereco().codigoMunicipio()));
     }
 
     // ---- identificacao (2.1.2) com QR (1,52 cm) ----
@@ -210,6 +220,10 @@ public final class DanfseHtmlRenderer {
     private static boolean mesmaPessoa(Danfse.Pessoa a, Danfse.Pessoa b) {
         if (a == null || b == null) {
             return false;
+        }
+        // Com indDest=0 o leitor repete o tomador, que pode nao ter documento (NIF nao informado).
+        if (a.equals(b)) {
+            return true;
         }
         String docA = primeiro(a.cnpj(), a.cpf(), a.nif());
         String docB = primeiro(b.cnpj(), b.cpf(), b.nif());
@@ -351,7 +365,7 @@ public final class DanfseHtmlRenderer {
         h.append("</table>");
     }
 
-    // ---- IBS/CBS (2.1.10) — bloco do modelo oficial; "-" enquanto a NT 009 nao estiver em producao ----
+    // ---- IBS/CBS (2.1.10) — bloco do modelo oficial; "-" quando a nota nao traz o grupo IBSCBS ----
 
     private static void ibsCbs(StringBuilder h, Danfse.IbsCbs t) {
         h.append("<table class=\"grid\">");
@@ -362,7 +376,10 @@ public final class DanfseHtmlRenderer {
                 t == null ? "-" : barra(t.indicadorOperacao(), t.codigoLocalIncidencia(),
                     t.localIncidencia(), MunicipioResolver.uf(t.codigoLocalIncidencia())), 2));
         row(h,
-            campo("Exclusões e Reduções da Base de Cálculo", money(t == null ? null : t.exclusoesReducoesBase())),
+            // O ajuste de comercio exterior do leiaute 1.02 pode deixar a soma negativa; a NT 008
+            // (v1.03, item 2.4.5) manda imprimir sem o sinal.
+            campo("Exclusões e Reduções da Base de Cálculo", money(t == null || t.exclusoesReducoesBase() == null
+                ? null : t.exclusoesReducoesBase().abs())),
             campo("Base de Cálculo Após Exclusões e Reduções", money(t == null ? null : t.baseCalculo())),
             campo("Red. Alíquota IBS / Red. Alíquota CBS", t == null ? "-"
                 : barra(percentOuNull(t.reducaoAliquotaUf()), percentOuNull(t.reducaoAliquotaMunicipio()),
@@ -667,8 +684,9 @@ public final class DanfseHtmlRenderer {
         return d.length() == 8 ? d.substring(0, 5) + "-" + d.substring(5) : cep;
     }
 
+    /** Aceita o CNPJ alfanumerico do leiaute 1.02: 12ABC34501DE35 -> 12.ABC.345/01DE-35. */
     private static String mascaraCnpj(String v) {
-        String d = v.replaceAll("\\D", "");
+        String d = v.replaceAll("[^0-9A-Za-z]", "");
         if (d.length() != 14) {
             return esc(v);
         }
