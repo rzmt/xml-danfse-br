@@ -27,6 +27,7 @@ inscrição do imóvel saíam em branco, e os totais de ajuste saíam errados. A
 - Endereço no exterior passa a mostrar a cidade (`xCidade`).
 - Na nota emitida pelo tomador ou pelo intermediário, o bloco do prestador trazia os dados de quem emitiu.
 - Inscrição municipal, telefone e e-mail do prestador informados só na DPS passam a aparecer.
+- Nome de município vindo da API do IBGE sai como "Município / UF", igual aos demais, e não "Município - UF".
 
 ### Dependências
 - PDFBox, FontBox e XmpBox 2.0.37. Até a 0.10.0, quem usava a biblioteca recebia a 2.0.24, embora os

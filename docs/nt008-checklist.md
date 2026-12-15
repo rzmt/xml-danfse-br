@@ -43,7 +43,7 @@ Legenda de status: ✅ implementado · 🟡 parcial · ❌ pendente
 |---|---|---|
 | C1 | Canto esquerdo: logomarca oficial da NFS-e | ✅ |
 | C2 | Centro: "DANFSe v2.0" e abaixo "Documento Auxiliar da NFS-e", negrito, 9pt Arial | ✅ |
-| C3 | Canto direito: Município do emitente (`xLocEmi` + UF) 8pt; "Ambiente Gerador" (`ambGer`) e "Tipo de Ambiente" (`tpAmb`) 6pt | ✅ |
+| C3 | Canto direito: Município do emitente (`xLocEmi` + UF) 8pt; "Ambiente Gerador" (`ambGer`) e "Tipo de Ambiente" (`tpAmb`) 6pt | ✅ "Município - UF", como no desenho do Anexo I (o texto do item 2.4.5 usa barra) |
 | C4 | Município do cabeçalho NÃO exibido quando item do cód. tributação nacional = 99 (2.4.5) | ✅ |
 | C5 | `tpAmb=2` → "NFS-e SEM VALIDADE JURÍDICA" negrito 9pt vermelho (M100/Y100) abaixo do título | ✅ (usa tpAmb, não ambGer) |
 | C6 | QR Code ≥ 1,52 × 1,52 cm, canto direito (X 17,48 / Y 1,67) | 🟡 tamanho ✅ (bitmap sem quiet zone, então o 1,52cm vale para o símbolo; `QrGeometriaTest` mede em cm). Coordenada Y ❌: o QR fica no fluxo, logo abaixo do cabeçalho, cuja altura varia com o aviso de homologação, contato e nome do município. Fixá-lo na coordenada faria o símbolo ser desenhado sobre o cabeçalho quando este cresce, sem zona de silêncio |

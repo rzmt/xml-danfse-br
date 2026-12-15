@@ -549,11 +549,12 @@ public final class DanfseHtmlRenderer {
             return "-";
         }
         // Se o municipio ainda e um codigo IBGE (nao veio nomeado no XML), tenta resolver no IBGE.
-        // A resolucao ja inclui a UF ("Cidade - UF"); fallback gracioso para codigo + UF do endereco.
+        // A resolucao ja inclui a UF ("Cidade - UF"), e aqui a NT pede "Município / UF". Fallback
+        // gracioso para codigo + UF do endereco.
         if (mun != null && mun.matches("\\d{7}")) {
             var resolvido = MunicipioResolver.resolver(mun);
             if (resolvido.isPresent()) {
-                return esc(resolvido.get());
+                return esc(resolvido.get().replaceFirst(" - ([A-Z]{2})$", " / $1"));
             }
         }
         return esc((mun == null ? "" : mun) + (uf == null ? "" : " / " + uf));
