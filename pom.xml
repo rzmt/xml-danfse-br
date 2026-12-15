@@ -5,7 +5,7 @@
 
     <groupId>io.github.rzmt</groupId>
     <artifactId>xml-danfse-br</artifactId>
-    <version>0.10.0</version>
+    <version>0.10.1</version>
     <packaging>jar</packaging>
 
     <name>xml-danfse-br</name>
@@ -39,7 +39,7 @@
         <junit.jupiter.version>5.12.2</junit.jupiter.version>
         <openhtmltopdf.version>1.0.10</openhtmltopdf.version>
         <zxing.version>3.5.4</zxing.version>
-        <pdfbox.version>2.0.36</pdfbox.version>
+        <pdfbox.version>2.0.37</pdfbox.version>
     </properties>
 
     <dependencyManagement>
@@ -51,22 +51,29 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- O openhtmltopdf 1.0.10 traz o PDFBox 2.0.24; fixamos a ultima 2.0.x para
-                 correcoes de seguranca sem trocar de linha (a API 3.x e incompativel). -->
-            <dependency>
-                <groupId>org.apache.pdfbox</groupId>
-                <artifactId>pdfbox</artifactId>
-                <version>${pdfbox.version}</version>
-            </dependency>
         </dependencies>
     </dependencyManagement>
 
     <dependencies>
-        <!-- HTML/CSS -> PDF (LGPL 2.1, dependencia de runtime). PDFBox e Apache-2.0. -->
+        <!-- HTML/CSS -> PDF (LGPL 2.1, dependencia de runtime). -->
         <dependency>
             <groupId>com.openhtmltopdf</groupId>
             <artifactId>openhtmltopdf-pdfbox</artifactId>
             <version>${openhtmltopdf.version}</version>
+        </dependency>
+        <!-- PDFBox e XmpBox (Apache-2.0). O openhtmltopdf 1.0.10 pede a 2.0.24; a versao mais nova
+             entra como dependencia direta para chegar tambem a quem usa a biblioteca, porque um
+             dependencyManagement so vale para este build. Fica na linha 2.0.x: a API da 3.x e
+             incompativel. O FontBox vem pelo PDFBox, na mesma versao. -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>xmpbox</artifactId>
+            <version>${pdfbox.version}</version>
         </dependency>
         <!-- QR Code (Apache-2.0). -->
         <dependency>

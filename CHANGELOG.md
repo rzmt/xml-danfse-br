@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.10.1 — 2026-12-15
+
+Correções na leitura do XML. O modelo impresso continua o "DANFSe v2.0" da NT 008 v1.02, e os records
+`Danfse.*` têm a mesma forma da 0.10.0.
+
+### Leiaute 1.02 (NT 009)
+O leiaute 1.02 está em produção desde 08/12/2026, ao lado do 1.01, e mudou campos de lugar ou de nome. A
+0.10.0 só conhecia os caminhos do 1.01: numa nota 1.02, finalidade, destinatário, CST/cClassTrib e
+inscrição do imóvel saíam em branco, e os totais de ajuste saíam errados. Agora o leitor aceita os dois:
+- `finNFSe`, `indDest` e `dest` em `infDPS`;
+- `CST` e `cClassTrib` direto em `IBSCBS/valores/trib`;
+- `vAjusteBC`, `vCalcAjusteBCISSQN` e `vCalcAjusteBCIBSCBS` nos totais de ajuste de base;
+- `inscImobFisc` por unidade do imóvel (`gUnidImob`);
+- nota sem o grupo `valores/trib`, que ficou opcional: sai a linha "OPERAÇÃO NÃO SUJEITA AO ISSQN";
+- CNPJ alfanumérico impresso com máscara.
+
+### Correções nos dois leiautes
+- A informação do município (`xOutInf`) não aparecia nas Informações Complementares. Esse defeito existe
+  desde a 0.9.0.
+- O valor de reembolso, repasse ou ressarcimento (`vCalcReeRepRes`) não entrava em "Total
+  Deduções/Reduções" nem em "Exclusões e Reduções da Base de Cálculo". Também desde a 0.9.0.
+- Com `indDest` = 0, o PDF dizia "DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO". Agora sai "O DESTINATÁRIO É
+  O PRÓPRIO TOMADOR/ADQUIRENTE DA OPERAÇÃO", como pede a Nota 3 do item 2.4.5, e `destinatario()` no
+  modelo repete o tomador em vez de ser nulo.
+- Endereço no exterior passa a mostrar a cidade (`xCidade`).
+- Na nota emitida pelo tomador ou pelo intermediário, o bloco do prestador trazia os dados de quem emitiu.
+- Inscrição municipal, telefone e e-mail do prestador informados só na DPS passam a aparecer.
+
+### Dependências
+- PDFBox, FontBox e XmpBox 2.0.37. Até a 0.10.0, quem usava a biblioteca recebia a 2.0.24, embora os
+  testes rodassem com a 2.0.36.
+
+### Testes
+- Todos os XMLs de exemplo são validados nos esquemas oficiais. Os quatro que existiam não seguiam o
+  esquema; dois traziam `xOutInf` no lugar errado, o que escondeu o defeito do leitor.
+- Duas notas fictícias com os mesmos dados, uma em cada leiaute, precisam gerar o mesmo documento.
+
+### Limites conhecidos
+- A NT 008 v1.03, de 02/12/2026, traz o modelo "DANFSe v2.1" e ainda não está implementada. O que falta
+  está em `docs/nt008-checklist.md`.
+- Ainda não houve teste com uma NFS-e real no leiaute 1.02.
+
 ## 0.10.0 — 2026-12-11
 
 Correções de conformidade com a NT 008/2026 v1.02. Detalhes em `docs/nt008-checklist.md`.
@@ -33,7 +75,7 @@ Correções de conformidade com a NT 008/2026 v1.02. Detalhes em `docs/nt008-che
 ## 0.9.0 — 2026-07-25
 
 Primeira versão standalone, extraída do módulo `nfse-danfse` do
-[nfse-java-mcp](https://github.com/rafael-matos-dev/nfse-java-mcp) (histórico git preservado).
+[nfse-java-mcp](https://github.com/rzmt/nfse-java-mcp) (histórico git preservado).
 
 ### Novidades
 - **Layout reescrito no modelo obrigatório do Anexo I da NT 008/2026 v1.02**: cabeçalho

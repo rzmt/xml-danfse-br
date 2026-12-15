@@ -7,9 +7,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Java 17+](https://img.shields.io/badge/Java-17%2B-orange)
 
-> ⚠️ **A API oficial de geração do DANFSe será desligada em 03/08/2026** (NT SE/CGNFS-e nº 008/2026,
-> v1.02). A partir daí, **cada sistema emissor/ERP é responsável por gerar o próprio PDF** a partir
-> do XML da NFS-e. Esta biblioteca faz exatamente isso.
+> ⚠️ **A API oficial de geração do DANFSe está suspensa desde 03/08/2026** (NT SE/CGNFS-e nº 008/2026).
+> Desde então, **cada sistema emissor/ERP é responsável por gerar o próprio PDF** a partir do XML da
+> NFS-e. Esta biblioteca faz exatamente isso.
 
 ## Exemplo do PDF gerado
 
@@ -26,13 +26,13 @@ seus com a CLI abaixo.
 <dependency>
     <groupId>io.github.rzmt</groupId>
     <artifactId>xml-danfse-br</artifactId>
-    <version>0.10.0</version>
+    <version>0.10.1</version>
 </dependency>
 ```
 
 ```kotlin
 // Gradle
-implementation("io.github.rzmt:xml-danfse-br:0.10.0")
+implementation("io.github.rzmt:xml-danfse-br:0.10.1")
 ```
 
 ## Uso
@@ -67,7 +67,12 @@ port nativo não chega. Códigos de saída: `0` ok, `1` erro de uso, `2` erro de
 
 ## Conformidade com a NT 008/2026 (v1.02)
 
-O PDF segue o **modelo obrigatório do Anexo I**: disposição de blocos, margens (0,2 cm), borda de
+> A [versão 1.03 da NT 008](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf),
+> de 02/12/2026, traz um modelo novo, o "DANFSe v2.1", com campos do Simples Nacional. Ela **ainda não
+> está implementada**: a biblioteca gera o "DANFSe v2.0", da v1.02. O que falta está no
+> [checklist](docs/nt008-checklist.md#nt-008-v103-o-que-falta).
+
+O PDF segue o **modelo do Anexo I da v1.02**: disposição de blocos, margens (0,2 cm), borda de
 1pt, divisórias de 0,5pt, sombreamento cinza 5%, fontes mínimas de 6/7pt, QR Code de **1,52 × 1,52 cm**
 com a URL oficial de consulta pública, texto de autenticidade, bandas "NÃO IDENTIFICADO NA NFS-e",
 tratamento v1.02 de PIS/COFINS retidos, linha obrigatória dos **Totais Aproximados dos Tributos**
@@ -76,10 +81,12 @@ Arial exigida; OFL 1.1) — renderização idêntica em qualquer visualizador.
 
 Status detalhado item a item: [`docs/nt008-checklist.md`](docs/nt008-checklist.md).
 
-- ✅ Leiaute NFS-e Nacional **1.01** (`http://www.sped.fazenda.gov.br/nfse`)
+- ✅ Leiautes **1.01 e 1.02** (NT 009) da NFS-e Nacional, que convivem em produção desde 08/12/2026. Os
+  testes usam notas fictícias validadas nos esquemas oficiais; ainda não houve teste com uma nota real
+  no leiaute 1.02
 - ✅ Notas de produção restrita estampam **"NFS-e SEM VALIDADE JURÍDICA"** (via `tpAmb` — não
   confunde com `ambGer`, um erro comum que marca nota válida como homologação)
-- ✅ Seção IBS/CBS estruturada (NT 009 — melhor esforço até o novo cronograma oficial)
+- ✅ Bloco IBS/CBS lido dos dois leiautes
 - ✅ 100% offline por padrão nos testes; em runtime, nomes de municípios podem ser resolvidos na
   API pública do IBGE (desative com `-Dxmldanfse.ibge=false`)
 - ✅ Parser XML com proteção XXE; nenhum dado sai da sua máquina
@@ -97,16 +104,20 @@ Status detalhado item a item: [`docs/nt008-checklist.md`](docs/nt008-checklist.m
 
 - **Página única** (exigência da NT): descrições muito longas são truncadas com reticências, como
   prevê a própria NT. Suporte a anexo de continuação está no roadmap.
-- Campos `cStat`/`finNFSe`/`tpBM` exibem o código quando a tabela oficial de descrições não se
-  aplica (detalhes no checklist).
+- Código fora das tabelas oficiais de descrição sai no PDF como veio no XML.
 - Marca d'água "CANCELADA"/"SUBSTITUÍDA" (o XML autorizado sozinho não carrega essa informação):
   roadmap.
-- NT 009 (IBS/CBS) completa quando o novo cronograma for publicado; port npm/TypeScript planejado.
+- Modelo "DANFSe v2.1" da NT 008 v1.03, com os campos do Simples Nacional. Eles chegam ao XML na
+  Release 4 da NT 009, prevista para 24/12/2026 no
+  [cronograma oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009).
+- O "DANFSe Especial" (Anexo II da v1.03), das operações 99.02 a 99.05 com imóveis, bens móveis e
+  condomínios, não é gerado.
+- Port npm/TypeScript planejado.
 
 ## Desenvolvimento
 
 ```bash
-mvn clean verify                      # build + 31 testes (offline)
+mvn clean verify                      # build + testes (offline)
 mvn test -Dgolden.update=true         # regenera as referências dos testes visuais
 mvn -Pcli package                     # fat-jar da CLI em target/
 ```
@@ -123,5 +134,5 @@ NFS-e (CC BY-ND 3.0, redistribuída sem modificações). Detalhes em [`NOTICE.md
 
 ---
 
-Extraído do [nfse-java-mcp](https://github.com/rafael-matos-dev/nfse-java-mcp) (SDK + servidor MCP
-para emissão de NFS-e Nacional), onde a geração local do DANFSe nasceu e foi refinada.
+Extraído do [nfse-java-mcp](https://github.com/rzmt/nfse-java-mcp), SDK Java para emissão de NFS-e
+Nacional, onde a geração local do DANFSe nasceu e foi refinada.
