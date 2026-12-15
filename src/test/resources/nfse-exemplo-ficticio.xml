@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
-  <infNFSe Id="NFS35503082212345678000199000000000001234500000000000001">
+  <infNFSe Id="NFS35503082212345678000199000000001234526060000000011">
     <xLocEmi>Sao Paulo</xLocEmi>
     <xLocPrestacao>Sao Paulo</xLocPrestacao>
     <nNFSe>12345</nNFSe>
@@ -35,7 +35,7 @@
       <vLiq>250.00</vLiq>
     </valores>
     <DPS versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
-      <infDPS Id="DPS3550308212345678000199009000000000001234">
+      <infDPS Id="DPS355030821234567800019900900000000000001234">
         <tpAmb>2</tpAmb>
         <dhEmi>2026-06-23T14:29:00-03:00</dhEmi>
         <verAplic>nfse-java-mcp</verAplic>

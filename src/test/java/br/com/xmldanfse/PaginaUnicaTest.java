@@ -30,7 +30,9 @@ class PaginaUnicaTest {
         "nfse-exemplo-ficticio.xml",
         "nfse-exemplo-ibscbs.xml",
         "nfse-exemplo-completo.xml",
-        "nfse-exemplo-todos-os-blocos.xml"
+        "nfse-exemplo-todos-os-blocos.xml",
+        "nfse-leiaute-1.01.xml",
+        "nfse-leiaute-1.02.xml"
     })
     void exemplosCabemEmUmaPagina(String recurso) throws Exception {
         byte[] pdf = DanfseGenerator.gerarPdf(xml(recurso));

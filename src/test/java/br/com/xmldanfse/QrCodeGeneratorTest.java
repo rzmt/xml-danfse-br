@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class QrCodeGeneratorTest {
 
-    private static final String CHAVE = "35503082212345678000199000000000001234500000000000001";
+    private static final String CHAVE = "35503082212345678000199000000001234526060000000011";
 
     private static BufferedImage decodificar(String dataUri) throws Exception {
         String base64 = dataUri.substring(dataUri.indexOf(',') + 1);

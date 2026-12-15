@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
-  <infNFSe Id="NFS35503082212345678000199000000000009999900000000000002">
+  <infNFSe Id="NFS35503082212345678000199000000009999926060000000022">
     <xLocEmi>Sao Paulo</xLocEmi>
     <xLocPrestacao>Sao Paulo</xLocPrestacao>
     <nNFSe>99999</nNFSe>
@@ -28,23 +28,47 @@
       </enderNac>
     </emit>
     <valores>
+      <vBC>1000.00</vBC>
+      <pAliqAplic>2.00</pAliqAplic>
+      <vISSQN>20.00</vISSQN>
       <vLiq>1000.00</vLiq>
     </valores>
     <IBSCBS>
       <cLocalidadeIncid>3550308</cLocalidadeIncid>
       <xLocalidadeIncid>Sao Paulo</xLocalidadeIncid>
-      <pRedutor>0.00</pRedutor>
+      <valores>
+        <vBC>980.00</vBC>
+        <uf>
+          <pIBSUF>0.10</pIBSUF>
+          <pAliqEfetUF>0.10</pAliqEfetUF>
+        </uf>
+        <mun>
+          <pIBSMun>0.00</pIBSMun>
+          <pAliqEfetMun>0.00</pAliqEfetMun>
+        </mun>
+        <fed>
+          <pCBS>0.90</pCBS>
+          <pAliqEfetCBS>0.90</pAliqEfetCBS>
+        </fed>
+      </valores>
       <totCIBS>
-        <totIBS>
-          <vIBSTot>88.50</vIBSTot>
-        </totIBS>
-        <totCBS>
-          <vCBS>91.50</vCBS>
-        </totCBS>
+        <vTotNF>1000.00</vTotNF>
+        <gIBS>
+          <vIBSTot>0.98</vIBSTot>
+          <gIBSUFTot>
+            <vIBSUF>0.98</vIBSUF>
+          </gIBSUFTot>
+          <gIBSMunTot>
+            <vIBSMun>0.00</vIBSMun>
+          </gIBSMunTot>
+        </gIBS>
+        <gCBS>
+          <vCBS>8.82</vCBS>
+        </gCBS>
       </totCIBS>
     </IBSCBS>
     <DPS versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
-      <infDPS Id="DPS3550308212345678000199009000000000009999">
+      <infDPS Id="DPS355030821234567800019900900000000000009999">
         <tpAmb>2</tpAmb>
         <dhEmi>2026-06-23T15:59:00-03:00</dhEmi>
         <verAplic>nfse-java-mcp</verAplic>
@@ -82,8 +106,24 @@
               <tribISSQN>1</tribISSQN>
               <tpRetISSQN>1</tpRetISSQN>
             </tribMun>
+            <totTrib>
+              <indTotTrib>0</indTotTrib>
+            </totTrib>
           </trib>
         </valores>
+        <IBSCBS>
+          <finNFSe>0</finNFSe>
+          <cIndOp>100301</cIndOp>
+          <indDest>0</indDest>
+          <valores>
+            <trib>
+              <gIBSCBS>
+                <CST>000</CST>
+                <cClassTrib>000001</cClassTrib>
+              </gIBSCBS>
+            </trib>
+          </valores>
+        </IBSCBS>
       </infDPS>
     </DPS>
   </infNFSe>

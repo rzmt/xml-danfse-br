@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nota FICTICIA de conferencia no leiaute 1.01, com os mesmos dados de nfse-leiaute-1.02.xml.
+     Cada campo tem um valor diferente, para uma troca de campos aparecer no teste. Por isso ela junta
+     grupos que nao andam juntos numa nota real (obra, evento, imovel). Nenhum dado real de contribuinte. -->
+<NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe Id="NFS31062002211222333000181000000000050126120000000011">
+    <xLocEmi>Belo Horizonte</xLocEmi>
+    <xLocPrestacao>Contagem</xLocPrestacao>
+    <nNFSe>501</nNFSe>
+    <cLocIncid>3106200</cLocIncid>
+    <xLocIncid>Belo Horizonte</xLocIncid>
+    <xTribNac>Descricao nacional ficticia.</xTribNac>
+    <xTribMun>Descricao municipal ficticia.</xTribMun>
+    <xNBS>Descricao NBS ficticia.</xNBS>
+    <verAplic>xml-danfse-br</verAplic>
+    <ambGer>2</ambGer>
+    <tpEmis>1</tpEmis>
+    <procEmi>1</procEmi>
+    <cStat>100</cStat>
+    <dhProc>2026-12-10T10:00:00-03:00</dhProc>
+    <nDFSe>501</nDFSe>
+    <emit>
+      <CNPJ>11222333000181</CNPJ>
+      <IM>1111111</IM>
+      <xNome>PRESTADORA FICTICIA LTDA</xNome>
+      <enderNac>
+        <xLgr>Rua do Prestador</xLgr>
+        <nro>10</nro>
+        <xCpl>Sala 11</xCpl>
+        <xBairro>Bairro do Prestador</xBairro>
+        <cMun>3106200</cMun>
+        <UF>MG</UF>
+        <CEP>30110000</CEP>
+      </enderNac>
+      <fone>3111111111</fone>
+      <email>prestador@exemplo.com.br</email>
+    </emit>
+    <valores>
+      <tpBM>2</tpBM>
+      <vCalcBM>30.00</vCalcBM>
+      <vBC>820.00</vBC>
+      <pAliqAplic>2.00</pAliqAplic>
+      <vISSQN>16.40</vISSQN>
+      <vTotalRet>52.40</vTotalRet>
+      <vLiq>877.60</vLiq>
+    </valores>
+    <xOutInf>Informacao do municipio.</xOutInf>
+    <IBSCBS>
+      <cLocalidadeIncid>3118601</cLocalidadeIncid>
+      <xLocalidadeIncid>Contagem</xLocalidadeIncid>
+      <valores>
+        <vBC>857.10</vBC>
+        <vCalcReeRepRes>40.00</vCalcReeRepRes>
+        <uf>
+          <pIBSUF>0.10</pIBSUF>
+          <pRedAliqUF>10.00</pRedAliqUF>
+          <pAliqEfetUF>0.09</pAliqEfetUF>
+        </uf>
+        <mun>
+          <pIBSMun>0.05</pIBSMun>
+          <pRedAliqMun>20.00</pRedAliqMun>
+          <pAliqEfetMun>0.04</pAliqEfetMun>
+        </mun>
+        <fed>
+          <pCBS>0.90</pCBS>
+          <pRedAliqCBS>30.00</pRedAliqCBS>
+          <pAliqEfetCBS>0.63</pAliqEfetCBS>
+        </fed>
+      </valores>
+      <totCIBS>
+        <vTotNF>877.60</vTotNF>
+        <gIBS>
+          <vIBSTot>1.11</vIBSTot>
+          <gIBSUFTot>
+            <vIBSUF>0.77</vIBSUF>
+          </gIBSUFTot>
+          <gIBSMunTot>
+            <vIBSMun>0.34</vIBSMun>
+          </gIBSMunTot>
+        </gIBS>
+        <gCBS>
+          <vCBS>5.40</vCBS>
+        </gCBS>
+      </totCIBS>
+    </IBSCBS>
+    <DPS versao="1.01">
+      <infDPS Id="DPS310620021122233300018100900000000000000077">
+        <tpAmb>2</tpAmb>
+        <dhEmi>2026-12-10T09:59:00-03:00</dhEmi>
+        <verAplic>xml-danfse-br</verAplic>
+        <serie>900</serie>
+        <nDPS>77</nDPS>
+        <dCompet>2026-12-09</dCompet>
+        <tpEmit>1</tpEmit>
+        <cLocEmi>3106200</cLocEmi>
+        <subst>
+          <chSubstda>31062002211222333000181000000000050026120000000010</chSubstda>
+          <cMotivo>99</cMotivo>
+          <xMotivo>Nota ficticia substituida.</xMotivo>
+        </subst>
+        <prest>
+          <CNPJ>11222333000181</CNPJ>
+          <regTrib>
+            <opSimpNac>3</opSimpNac>
+            <regApTribSN>1</regApTribSN>
+            <regEspTrib>6</regEspTrib>
+          </regTrib>
+        </prest>
+        <toma>
+          <CPF>11144477735</CPF>
+          <IM>2222222</IM>
+          <xNome>TOMADOR FICTICIO</xNome>
+          <end>
+            <endNac>
+              <cMun>3118601</cMun>
+              <CEP>32010000</CEP>
+            </endNac>
+            <xLgr>Rua do Tomador</xLgr>
+            <nro>20</nro>
+            <xCpl>Sala 21</xCpl>
+            <xBairro>Bairro do Tomador</xBairro>
+          </end>
+          <fone>3122222222</fone>
+          <email>tomador@exemplo.com.br</email>
+        </toma>
+        <interm>
+          <NIF>PT123456789</NIF>
+          <IM>4444444</IM>
+          <xNome>INTERMEDIARIA DO EXTERIOR</xNome>
+          <end>
+            <endExt>
+              <cPais>PT</cPais>
+              <cEndPost>1100-148</cEndPost>
+              <xCidade>Lisboa</xCidade>
+              <xEstProvReg>Distrito de Lisboa</xEstProvReg>
+            </endExt>
+            <xLgr>Rua do Intermediario</xLgr>
+            <nro>40</nro>
+            <xCpl>Sala 41</xCpl>
+            <xBairro>Bairro do Intermediario</xBairro>
+          </end>
+          <fone>351211111111</fone>
+          <email>intermediario@exemplo.com.br</email>
+        </interm>
+        <serv>
+          <locPrest>
+            <cLocPrestacao>3118601</cLocPrestacao>
+          </locPrest>
+          <cServ>
+            <cTribNac>170101</cTribNac>
+            <cTribMun>005</cTribMun>
+            <xDescServ>Servico ficticio para conferir a leitura dos dois leiautes.</xDescServ>
+            <cNBS>114021100</cNBS>
+          </cServ>
+          <obra>
+            <cObra>OBRA-111</cObra>
+          </obra>
+          <atvEvento>
+            <xNome>Evento ficticio</xNome>
+            <dtIni>2026-12-08</dtIni>
+            <dtFim>2026-12-09</dtFim>
+            <idAtvEvt>EVENTO-222</idAtvEvt>
+          </atvEvento>
+          <infoCompl>
+            <idDocTec>ART-333</idDocTec>
+            <docRef>CONTRATO-444</docRef>
+            <xPed>PEDIDO-555</xPed>
+            <gItemPed>
+              <xItemPed>10</xItemPed>
+              <xItemPed>20</xItemPed>
+            </gItemPed>
+            <xInfComp>Informacao do contribuinte.</xInfComp>
+          </infoCompl>
+        </serv>
+        <valores>
+          <vServPrest>
+            <vServ>1000.00</vServ>
+          </vServPrest>
+          <vDescCondIncond>
+            <vDescIncond>50.00</vDescIncond>
+            <vDescCond>20.00</vDescCond>
+          </vDescCondIncond>
+          <vDedRed>
+            <vDR>100.00</vDR>
+          </vDedRed>
+          <trib>
+            <tribMun>
+              <tribISSQN>1</tribISSQN>
+              <cPaisResult>AR</cPaisResult>
+              <tpImunidade>4</tpImunidade>
+              <exigSusp>
+                <tpSusp>2</tpSusp>
+                <nProcesso>000000000000000000000000000666</nProcesso>
+              </exigSusp>
+              <BM>
+                <nBM>31062000200001</nBM>
+                <pRedBCBM>3.00</pRedBCBM>
+              </BM>
+              <tpRetISSQN>2</tpRetISSQN>
+            </tribMun>
+            <tribFed>
+              <piscofins>
+                <CST>01</CST>
+                <vBCPisCofins>1000.00</vBCPisCofins>
+                <pAliqPis>0.65</pAliqPis>
+                <pAliqCofins>3.00</pAliqCofins>
+                <vPis>6.50</vPis>
+                <vCofins>30.00</vCofins>
+                <tpRetPisCofins>8</tpRetPisCofins>
+              </piscofins>
+              <vRetCP>11.00</vRetCP>
+              <vRetIRRF>15.00</vRetIRRF>
+              <vRetCSLL>10.00</vRetCSLL>
+            </tribFed>
+            <totTrib>
+              <vTotTrib>
+                <vTotTribFed>134.50</vTotTribFed>
+                <vTotTribEst>1.10</vTotTribEst>
+                <vTotTribMun>21.80</vTotTribMun>
+              </vTotTrib>
+            </totTrib>
+          </trib>
+        </valores>
+        <IBSCBS>
+          <finNFSe>0</finNFSe>
+          <indFinal>0</indFinal>
+          <cIndOp>050101</cIndOp>
+          <indDest>1</indDest>
+          <dest>
+            <CNPJ>22333444000181</CNPJ>
+            <xNome>DESTINATARIA FICTICIA LTDA</xNome>
+            <end>
+              <endNac>
+                <cMun>3304557</cMun>
+                <CEP>20040002</CEP>
+              </endNac>
+              <xLgr>Avenida do Destinatario</xLgr>
+              <nro>30</nro>
+              <xCpl>Sala 31</xCpl>
+              <xBairro>Bairro do Destinatario</xBairro>
+            </end>
+            <fone>2133333333</fone>
+            <email>destinatario@exemplo.com.br</email>
+          </dest>
+          <imovel>
+            <inscImobFisc>IMOVEL-777</inscImobFisc>
+            <cCIB>1234567A</cCIB>
+          </imovel>
+          <valores>
+            <trib>
+              <gIBSCBS>
+                <CST>200</CST>
+                <cClassTrib>200052</cClassTrib>
+              </gIBSCBS>
+            </trib>
+          </valores>
+        </IBSCBS>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>

@@ -30,7 +30,7 @@ class DanfseGeneratorTest {
 
         String texto = pdfTexto(pdf);
         assertTrue(texto.contains("DANFSe"), "tem o titulo");
-        assertTrue(texto.contains("35503082212345678000199000000000001234500000000000001"), "tem a chave de acesso");
+        assertTrue(texto.contains("35503082212345678000199000000001234526060000000011"), "tem a chave de acesso");
         assertTrue(texto.contains("12345"), "tem o numero da NFS-e");
         assertTrue(texto.contains("EMPRESA EXEMPLO LTDA"), "tem o prestador");
         assertTrue(texto.contains("Fulano de Tal"), "tem o tomador");

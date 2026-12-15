@@ -10,7 +10,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 
-/** Cobertura estrutural da seção IBS/CBS (NT 009) — sem exemplo oficial, validamos estrutura. */
+/** Seção IBS/CBS a partir de uma nota fictícia de 2026, quando o IBS/CBS ainda não soma no total. */
 class IbsCbsTest {
 
     private static String xml() throws Exception {
@@ -23,8 +23,8 @@ class IbsCbsTest {
     void leTotaisIbsCbsDoBloco() throws Exception {
         Danfse.IbsCbs ibs = NfseXmlReader.read(xml()).ibsCbs();
         assertNotNull(ibs, "bloco IBSCBS deve ser lido");
-        assertTrue(ibs.valorTotalIbs().compareTo(new BigDecimal("88.50")) == 0);
-        assertTrue(ibs.valorTotalCbs().compareTo(new BigDecimal("91.50")) == 0);
+        assertTrue(ibs.valorTotalIbs().compareTo(new BigDecimal("0.98")) == 0);
+        assertTrue(ibs.valorTotalCbs().compareTo(new BigDecimal("8.82")) == 0);
     }
 
     @Test
@@ -33,8 +33,8 @@ class IbsCbsTest {
         try (PDDocument doc = PDDocument.load(new ByteArrayInputStream(pdf))) {
             String texto = new PDFTextStripper().getText(doc);
             assertTrue(texto.contains("IBS / CBS"), "secao IBS/CBS presente");
-            assertTrue(texto.contains("R$ 88,50"), "valor IBS");
-            assertTrue(texto.contains("R$ 91,50"), "valor CBS");
+            assertTrue(texto.contains("R$ 0,98"), "valor IBS");
+            assertTrue(texto.contains("R$ 8,82"), "valor CBS");
         }
     }
 }

@@ -39,7 +39,7 @@ class Nt008FidelidadeTest {
         Danfse.TributacaoMunicipal t = NfseXmlReader.read(xml()).tributacaoMunicipal();
         assertEquals("Estimativa", t.regimeEspecial());
         assertEquals("Exigibilidade Suspensa por Decisão Judicial", t.suspensaoExigibilidade());
-        assertEquals("0012345-67.2026.8.26.0100", t.numeroProcessoSuspensao());
+        assertEquals("000000000000123456720268260100", t.numeroProcessoSuspensao());
         assertEquals("Retido pelo Tomador", t.retencaoIssqn());
         assertEquals(0, t.baseCalculo().compareTo(new BigDecimal("240.00")));
         assertEquals(0, t.aliquotaAplicada().compareTo(new BigDecimal("2.00")));

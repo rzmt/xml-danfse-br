@@ -3,7 +3,7 @@
      intermediario, suspensao de exigibilidade, beneficio municipal e valores apurados do
      infNFSe (vBC/pAliqAplic/vISSQN/vTotalRet). Nenhum dado real de contribuinte. -->
 <NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
-  <infNFSe Id="NFS35503082212345678000199000000000007770000000000000003">
+  <infNFSe Id="NFS35503082212345678000199000000000077726060000000033">
     <xLocEmi>Sao Paulo</xLocEmi>
     <xLocPrestacao>Sao Paulo</xLocPrestacao>
     <nNFSe>777</nNFSe>
@@ -44,10 +44,10 @@
       <vISSQN>4.80</vISSQN>
       <vTotalRet>13.80</vTotalRet>
       <vLiq>226.20</vLiq>
-      <xOutInf>Nota fiscal de teste gerada em producao restrita.</xOutInf>
     </valores>
+    <xOutInf>Nota fiscal de teste gerada em producao restrita.</xOutInf>
     <DPS versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
-      <infDPS Id="DPS3550308212345678000199000010000000000777">
+      <infDPS Id="DPS355030821234567800019900001000000000000777">
         <tpAmb>2</tpAmb>
         <dhEmi>2026-06-30T09:59:00-03:00</dhEmi>
         <verAplic>xml-danfse-br</verAplic>
@@ -128,10 +128,10 @@
               <tribISSQN>1</tribISSQN>
               <exigSusp>
                 <tpSusp>1</tpSusp>
-                <nProcesso>0012345-67.2026.8.26.0100</nProcesso>
+                <nProcesso>000000000000123456720268260100</nProcesso>
               </exigSusp>
-              <pAliq>2.00</pAliq>
               <tpRetISSQN>2</tpRetISSQN>
+              <pAliq>2.00</pAliq>
             </tribMun>
             <tribFed>
               <piscofins>

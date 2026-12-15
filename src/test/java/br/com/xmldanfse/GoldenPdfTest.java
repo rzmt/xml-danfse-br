@@ -37,6 +37,7 @@ class GoldenPdfTest {
         "ibscbs,        /nfse-exemplo-ibscbs.xml,   false",
         "completo,      /nfse-exemplo-completo.xml, false",
         "ficticio-logo, /nfse-exemplo-ficticio.xml, true",
+        "leiaute-1.02,  /nfse-leiaute-1.02.xml,     false",
     })
     void danfseIgualAoGolden(String caso, String recurso, boolean comLogo) throws Exception {
         String xml;

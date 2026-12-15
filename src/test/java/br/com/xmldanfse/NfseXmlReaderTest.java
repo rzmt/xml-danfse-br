@@ -23,7 +23,7 @@ class NfseXmlReaderTest {
     @Test
     void extraiChaveDeAcessoRemovendoPrefixoNFS() throws Exception {
         Danfse d = NfseXmlReader.read(xmlExemplo());
-        assertEquals("35503082212345678000199000000000001234500000000000001", d.chaveAcesso());
+        assertEquals("35503082212345678000199000000001234526060000000011", d.chaveAcesso());
     }
 
     @Test
