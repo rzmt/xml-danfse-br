@@ -1,5 +1,6 @@
 package br.com.xmldanfse;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -8,6 +9,8 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -17,7 +20,9 @@ import java.util.regex.Pattern;
  *
  * <p>Robusto por design: resultado em cache em memória, timeout curto e <b>fallback gracioso</b> —
  * se o IBGE estiver indisponível/offline, retorna vazio e o DANFSe mostra o próprio código. Nunca
- * lança exceção que quebre a geração do PDF.
+ * lança exceção que quebre a geração do PDF. Uma falha da consulta não fica no cache para sempre: ela
+ * suspende as consultas de todos os códigos por cinco minutos, e depois elas voltam. Numa queda do IBGE,
+ * um lote de PDFs espera no máximo um timeout a cada cinco minutos, seja quantos forem os municípios.
  */
 public final class MunicipioResolver {
 
@@ -26,9 +31,13 @@ public final class MunicipioResolver {
     private static final Pattern NOME = Pattern.compile("\"nome\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern SIGLA = Pattern.compile("\"sigla\"\\s*:\\s*\"([^\"]+)\"");
 
-    // Cache compartilhado entre gerações. "" marca código consultado sem sucesso (evita repetir).
-    private static final Map<String, String> CACHE = new ConcurrentHashMap<>();
+    /** Quanto tempo as consultas ficam suspensas depois de uma falha. */
+    static final Duration ESPERA_APOS_FALHA = Duration.ofMinutes(5);
+
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+
+    // Cache compartilhado entre gerações.
+    private static final Cache CACHE = new Cache(MunicipioResolver::consultarIbge, System::nanoTime);
 
     // Os dois primeiros digitos do codigo IBGE do municipio identificam a UF (tabela fixa do IBGE).
     private static final Map<String, String> UF_POR_PREFIXO = Map.ofEntries(
@@ -68,36 +77,106 @@ public final class MunicipioResolver {
         if ("false".equalsIgnoreCase(System.getProperty("xmldanfse.ibge"))) {
             return Optional.empty();
         }
-        String cached = CACHE.get(codigoMunicipio);
-        if (cached != null) {
-            return cached.isEmpty() ? Optional.empty() : Optional.of(cached);
-        }
-        String resolvido = consultarIbge(codigoMunicipio);
-        CACHE.put(codigoMunicipio, resolvido == null ? "" : resolvido);
-        return Optional.ofNullable(resolvido);
+        return CACHE.nome(codigoMunicipio);
     }
 
-    private static String consultarIbge(String codigo) {
+    private static Consulta consultarIbge(String codigo) {
+        return consultarIbge(codigo, req -> HTTP.send(req, HttpResponse.BodyHandlers.ofString()));
+    }
+
+    /** O envio vem de fora so para os testes simularem a rede, sem consultar o IBGE. */
+    static Consulta consultarIbge(String codigo, Envio envio) {
         try {
             HttpRequest req = HttpRequest.newBuilder(URI.create(API + codigo))
                 .timeout(TIMEOUT)
                 .header("Accept", "application/json")
                 .GET()
                 .build();
-            HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
-            if (resp.statusCode() != 200 || resp.body() == null || resp.body().isBlank()) {
-                return null;
-            }
-            // 1o "nome" = municipio; 1o "sigla" = UF (vem antes da sigla da regiao).
-            Matcher mNome = NOME.matcher(resp.body());
-            Matcher mSigla = SIGLA.matcher(resp.body());
-            if (!mNome.find()) {
-                return null;
-            }
-            String nome = mNome.group(1);
-            return mSigla.find() ? nome + " - " + mSigla.group(1) : nome;
+            HttpResponse<String> resp = envio.enviar(req);
+            return interpretar(resp.statusCode(), resp.body());
+        } catch (InterruptedException interrupcao) {
+            // Interrupcao nao e falha do IBGE: o sinal volta para a thread, e o Cache nao suspende as consultas.
+            Thread.currentThread().interrupt();
+            return Consulta.FALHOU;
         } catch (Exception exception) {
-            return null; // offline / timeout / erro: fallback gracioso
+            return Consulta.FALHOU; // offline / timeout / erro: fallback gracioso
         }
+    }
+
+    @FunctionalInterface
+    interface Envio {
+        HttpResponse<String> enviar(HttpRequest req) throws IOException, InterruptedException;
+    }
+
+    /** O IBGE responde 200 com {@code []} para um código que não existe; o resto que não traz nome é falha. */
+    static Consulta interpretar(int status, String corpo) {
+        if (status != 200 || corpo == null || corpo.isBlank()) {
+            return Consulta.FALHOU;
+        }
+        // 1o "nome" = municipio; 1o "sigla" = UF (vem antes da sigla da regiao).
+        Matcher mNome = NOME.matcher(corpo);
+        Matcher mSigla = SIGLA.matcher(corpo);
+        if (!mNome.find()) {
+            return corpo.strip().equals("[]") ? Consulta.DESCONHECIDO : Consulta.FALHOU;
+        }
+        String nome = mNome.group(1);
+        return new Consulta(mSigla.find() ? nome + " - " + mSigla.group(1) : nome, false);
+    }
+
+    /** Resposta de uma consulta: o nome, nenhum nome (código desconhecido) ou falha. */
+    record Consulta(String nome, boolean falhou) {
+        static final Consulta DESCONHECIDO = new Consulta(null, false);
+        static final Consulta FALHOU = new Consulta(null, true);
+    }
+
+    /**
+     * Guarda para sempre o nome e o código que o IBGE não conhece. Uma falha suspende as consultas de
+     * todos os códigos por {@code ESPERA_APOS_FALHA}; a consulta que termina com a thread interrompida
+     * não conta como falha.
+     */
+    static final class Cache {
+        private final Map<String, String> nomes = new ConcurrentHashMap<>(); // "" = código desconhecido
+        private volatile Long ultimaFalha; // instante (relogioNanos) da última falha, de qualquer código
+        private final Function<String, Consulta> fonte;
+        private final LongSupplier relogioNanos;
+
+        Cache(Function<String, Consulta> fonte, LongSupplier relogioNanos) {
+            this.fonte = fonte;
+            this.relogioNanos = relogioNanos;
+        }
+
+        Optional<String> nome(String codigo) {
+            String guardado = nomes.get(codigo);
+            if (guardado != null) {
+                return guardado.isEmpty() ? Optional.empty() : Optional.of(guardado);
+            }
+            Long falha = ultimaFalha;
+            if (falha != null && relogioNanos.getAsLong() - falha < ESPERA_APOS_FALHA.toNanos()) {
+                return Optional.empty();
+            }
+            Consulta consulta = fonte.apply(codigo);
+            if (consulta.falhou()) {
+                if (!Thread.currentThread().isInterrupted()) {
+                    ultimaFalha = relogioNanos.getAsLong();
+                }
+                return Optional.empty();
+            }
+            nomes.put(codigo, consulta.nome() == null ? "" : consulta.nome());
+            return Optional.ofNullable(consulta.nome());
+        }
+
+        /** Só para os testes: põe um nome no cache, sem consultar o IBGE. */
+        void guardar(String codigo, String nome) {
+            nomes.put(codigo, nome);
+        }
+
+        void esquecer(String codigo) {
+            nomes.remove(codigo);
+        }
+    }
+
+    /** Só para os testes: o cache que {@link #resolver(String)} usa. */
+    static Cache cache() {
+        return CACHE;
     }
 }
