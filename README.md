@@ -26,13 +26,13 @@ seus com a CLI abaixo.
 <dependency>
     <groupId>io.github.rzmt</groupId>
     <artifactId>xml-danfse-br</artifactId>
-    <version>0.10.1</version>
+    <version>0.10.2</version>
 </dependency>
 ```
 
 ```kotlin
 // Gradle
-implementation("io.github.rzmt:xml-danfse-br:0.10.1")
+implementation("io.github.rzmt:xml-danfse-br:0.10.2")
 ```
 
 ## Uso
@@ -71,6 +71,10 @@ port nativo não chega. Códigos de saída: `0` ok, `1` erro de uso, `2` erro de
 > de 02/12/2026, traz um modelo novo, o "DANFSe v2.1", com campos do Simples Nacional. Ela **ainda não
 > está implementada**: a biblioteca gera o "DANFSe v2.0", da v1.02. O que falta está no
 > [checklist](docs/nt008-checklist.md#nt-008-v103-o-que-falta).
+>
+> A [versão 1.03.01](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-20261215-v-1-03-01.pdf),
+> de 15/12/2026, só corrige a fórmula do total de ajustes do ISSQN. Desde a 0.10.2, as notas no
+> leiaute 1.02 já seguem essa fórmula.
 
 O PDF segue o **modelo do Anexo I da v1.02**: disposição de blocos, margens (0,2 cm), borda de
 1pt, divisórias de 0,5pt, sombreamento cinza 5%, fontes mínimas de 6/7pt, QR Code de **1,52 × 1,52 cm**

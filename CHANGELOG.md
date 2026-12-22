@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.10.2 — 2026-12-22
+
+Duas correções. O modelo impresso continua o "DANFSe v2.0" da NT 008 v1.02.
+
+### Total de ajustes do ISSQN no leiaute 1.02 (NT 008 v1.03.01)
+A v1.03.01 da NT 008, de 15/12/2026, corrigiu a fórmula do "Total de Ajustes (Deduções/Reduções)". No leiaute
+1.02, ele passa a ser `vAjusteBCISSQN` + `vCalcAjusteBCISSQN`, sem o ajuste do IBS/CBS: é a mesma conta da base de
+cálculo do ISSQN no Anexo I v1.02. Até a 0.10.1, saía o `vAjusteBCISSQN` (ou, sem ele, o `vCalcAjusteBCISSQN`)
+mais o `vCalcAjusteBCIBSCBS`. Numa nota 1.02, comparado com a 0.10.1 (campo ausente conta como zero):
+- sem `vAjusteBCISSQN`, o total perde o `vCalcAjusteBCIBSCBS`;
+- com `vAjusteBCISSQN`, o `vCalcAjusteBCIBSCBS` dá lugar ao `vCalcAjusteBCISSQN`: o total fica igual quando os
+  dois trazem o mesmo valor e, quando não, sobe ou desce pela diferença;
+- sem `vAjusteBCISSQN` nem `vCalcAjusteBCISSQN`, o total fica sem valor, mesmo com o `vCalcAjusteBCIBSCBS`. Sem
+  benefício municipal e sem desconto, a linha "Benefício Municipal / Cálculo do BM / Total Deduções/Reduções /
+  Desconto Incondicionado" deixa de sair no PDF (Nota 5 da NT 008 v1.02); com um deles, o total sai com traço.
+
+A base de cálculo e o ISSQN apurado não mudam: vêm do XML. No leiaute 1.01 nada muda. Detalhes em
+`docs/nt008-checklist.md`.
+
+Para quem lê `tributacaoMunicipal().totalDeducoesReducoes()` direto: numa nota 1.02, o valor muda como acima e
+vem nulo quando a nota não tem `vAjusteBCISSQN` nem `vCalcAjusteBCISSQN`.
+
+### Consulta ao IBGE
+- Uma falha da consulta deixava o código no lugar do nome do município até o processo reiniciar. Agora uma
+  falha suspende as consultas de todos os códigos por cinco minutos, e depois elas voltam. Numa queda do IBGE,
+  um lote de PDFs espera no máximo um timeout a cada cinco minutos, seja quantos forem os municípios.
+- Uma consulta interrompida (`Thread.interrupt()`) não conta como falha do IBGE, e a thread continua com o
+  sinal de interrupção, que antes se perdia.
+
+### Limites conhecidos
+- A NT 008 v1.03 traz o modelo "DANFSe v2.1" e ainda não está implementada. O que falta está em
+  `docs/nt008-checklist.md`.
+
 ## 0.10.1 — 2026-12-15
 
 Correções na leitura do XML. O modelo impresso continua o "DANFSe v2.0" da NT 008 v1.02.

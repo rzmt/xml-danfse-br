@@ -5,7 +5,7 @@
 
     <groupId>io.github.rzmt</groupId>
     <artifactId>xml-danfse-br</artifactId>
-    <version>0.10.1</version>
+    <version>0.10.2</version>
     <packaging>jar</packaging>
 
     <name>xml-danfse-br</name>
