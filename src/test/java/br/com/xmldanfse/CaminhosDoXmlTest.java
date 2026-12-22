@@ -146,23 +146,59 @@ class CaminhosDoXmlTest {
 
     // ---- ajustes de base de calculo ----
 
+    /**
+     * O ajuste do IBS/CBS entra no total do ISSQN so no 1.01 (vCalcReeRepRes, NT 008 v1.02 e vBC do Anexo I
+     * v1.01). No 1.02 fica fora (NT 008 v1.03.01 e vBC do Anexo I v1.02). Nos dois, ele continua nas exclusoes
+     * da base do IBS/CBS.
+     */
     @ParameterizedTest(name = "{0} + {1} = {2}")
     @CsvSource({
         // 1.01
         "<vDedRed><vDR>100.00</vDR></vDedRed>,                           <vCalcReeRepRes>40.00</vCalcReeRepRes>,           140.00",
+        "'',                                                             <vCalcReeRepRes>40.00</vCalcReeRepRes>,           40.00",
         // 1.02
-        "<vAjusteBC><vAjusteBCISSQN>100.00</vAjusteBCISSQN></vAjusteBC>, <vCalcAjusteBCIBSCBS>40.00</vCalcAjusteBCIBSCBS>, 140.00",
-        // so o ajuste do IBS/CBS
-        "'',                                                             <vCalcAjusteBCIBSCBS>40.00</vCalcAjusteBCIBSCBS>, 40.00",
+        "<vAjusteBC><vAjusteBCISSQN>100.00</vAjusteBCISSQN></vAjusteBC>, <vCalcAjusteBCIBSCBS>40.00</vCalcAjusteBCIBSCBS>, 100.00",
     })
-    void totalDeDeducoesSomaOAjusteDoIssqnEODoIbsCbs(String ajusteDps, String ajusteIbsCbs, String total)
+    void ajusteDoIbsCbsEntraNoTotalDoIssqnSoNo101(String ajusteDps, String ajusteIbsCbs, String total)
             throws Exception {
-        String xml = exemplo()
-            .replace("</vServPrest>", "</vServPrest>" + ajusteDps)
-            .replace("<DPS ", "<IBSCBS><valores>" + ajusteIbsCbs + "</valores></IBSCBS><DPS ");
-        Danfse d = NfseXmlReader.read(xml);
+        Danfse d = NfseXmlReader.read(comAjustes(ajusteDps, ajusteIbsCbs));
         assertValor(total, d.tributacaoMunicipal().totalDeducoesReducoes());
         assertValor("40.00", d.ibsCbs().exclusoesReducoesBase());
+    }
+
+    /**
+     * No 1.02, o vCalcAjusteBCIBSCBS fica fora do total mesmo quando a nota tambem traz o vCalcAjusteBCISSQN.
+     * Os dois calculados tem valores diferentes para o teste saber qual deles entrou.
+     */
+    @ParameterizedTest(name = "{0} + calculado do ISSQN {1} = {2}")
+    @CsvSource({
+        // Sem o informado, so o calculado do ISSQN (a 0.10.1 somava o do IBS/CBS: 70,00).
+        "'',                                                             30.00, 30.00",
+        // Com o informado, informado + calculado do ISSQN (a 0.10.1 dava informado + IBS/CBS: 140,00).
+        "<vAjusteBC><vAjusteBCISSQN>100.00</vAjusteBCISSQN></vAjusteBC>, 30.00, 130.00",
+    })
+    void no102OCalculadoDoIbsCbsNaoEntraNoTotal(String ajusteDps, String calculadoIssqn, String total)
+            throws Exception {
+        String xml = comAjustes(ajusteDps, "<vCalcAjusteBCIBSCBS>40.00</vCalcAjusteBCIBSCBS>")
+            .replace("<vLiq>", "<vCalcAjusteBCISSQN>" + calculadoIssqn + "</vCalcAjusteBCISSQN><vLiq>");
+        assertValor(total, NfseXmlReader.read(xml).tributacaoMunicipal().totalDeducoesReducoes());
+    }
+
+    @Test
+    void no102SoOAjusteDoIbsCbsDeixaOTotalDoIssqnSemValor() throws Exception {
+        String xml = comAjustes("", "<vCalcAjusteBCIBSCBS>40.00</vCalcAjusteBCIBSCBS>");
+        Danfse d = NfseXmlReader.read(xml);
+        assertNull(d.tributacaoMunicipal().totalDeducoesReducoes(), "sem ajuste do ISSQN, o total fica sem valor");
+        assertValor("40.00", d.ibsCbs().exclusoesReducoesBase());
+        // Sem BM nem desconto, a linha toda fica sem dado e e suprimida (NT 008 v1.02, Nota 5); com outro
+        // dado na linha, o total sairia com traco (Nota 12).
+        assertFalse(html(xml).contains("Total Deduções/Reduções"));
+    }
+
+    private static String comAjustes(String ajusteDps, String ajusteIbsCbs) throws IOException {
+        return exemplo()
+            .replace("</vServPrest>", "</vServPrest>" + ajusteDps)
+            .replace("<DPS ", "<IBSCBS><valores>" + ajusteIbsCbs + "</valores></IBSCBS><DPS ");
     }
 
     @ParameterizedTest
@@ -173,12 +209,23 @@ class CaminhosDoXmlTest {
     }
 
     @Test
-    void valorInformadoNaDpsPrevaleceSobreOCalculado() throws Exception {
-        // A NT 008 (v1.02 e v1.03) usa "ou" entre os dois, e nao soma. Ver docs/nt008-checklist.md.
+    void no102OAjusteInformadoNaDpsEOCalculadoNaNfseSomam() throws Exception {
+        // NT 008 v1.03.01 e vBC do Anexo I v1.02: vAjusteBCISSQN + vCalcAjusteBCISSQN. O calculado so traz o
+        // ajuste por percentual e por documentos (regra do vCalcAjusteBCISSQN no Anexo I), e a DPS pode
+        // informar um valor e documentos juntos. Ver docs/nt008-checklist.md.
         String xml = exemplo()
             .replace("</vServPrest>",
                 "</vServPrest><vAjusteBC><vAjusteBCISSQN>100.00</vAjusteBCISSQN></vAjusteBC>")
             .replace("<vLiq>", "<vCalcAjusteBCISSQN>30.00</vCalcAjusteBCISSQN><vLiq>");
+        assertValor("130.00", NfseXmlReader.read(xml).tributacaoMunicipal().totalDeducoesReducoes());
+    }
+
+    @Test
+    void no101OValorInformadoNaDpsPrevaleceSobreOCalculado() throws Exception {
+        // NT 008 v1.02: vDR "ou" vCalcDR, sem somar.
+        String xml = exemplo()
+            .replace("</vServPrest>", "</vServPrest><vDedRed><vDR>100.00</vDR></vDedRed>")
+            .replace("<vLiq>", "<vCalcDR>30.00</vCalcDR><vLiq>");
         assertValor("100.00", NfseXmlReader.read(xml).tributacaoMunicipal().totalDeducoesReducoes());
     }
 

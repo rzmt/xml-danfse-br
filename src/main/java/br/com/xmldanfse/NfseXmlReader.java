@@ -254,13 +254,17 @@ public final class NfseXmlReader {
             childText(exigSusp, "nProcesso"),
             beneficioMunicipal(childText(valoresNfse, "tpBM")),
             primeiroDecimal(childText(valoresNfse, "vCalcBM"), childText(bm, "vRedBCBM")),
-            // Item 2.4.5: o valor informado na DPS "ou" o calculado na NFS-e, "+" o ajuste do IBS/CBS.
-            // O 1.02 renomeou vDR, vCalcDR e vCalcReeRepRes.
+            // Total de ajustes (deducoes/reducoes), item 2.4.5 da NT 008. No 1.02, a v1.03.01 da NT soma o
+            // ajuste informado na DPS e o calculado na NFS-e, sem o ajuste do IBS/CBS, como o vBC do Anexo I
+            // v1.02: la o vCalcAjusteBCISSQN so traz o ajuste por percentual e por documentos, entao a soma
+            // nao conta o valor duas vezes. No 1.01, que a v1.03.01 nao cita, vale a v1.02 da NT (igual ao
+            // vBC do Anexo I v1.01): vDR "ou" vCalcDR, "+" vCalcReeRepRes. Os nomes dos dois leiautes nao se
+            // repetem, entao uma soma so atende aos dois.
             somaOuNull(
-                primeiroDecimal(
-                    childText(vAjusteBc, "vAjusteBCISSQN"), childText(vDedRed, "vDR"),
-                    childText(valoresNfse, "vCalcAjusteBCISSQN"), childText(valoresNfse, "vCalcDR")),
-                ajusteBaseIbsCbs(ibsCbsNfse)),
+                decimalOrNull(childText(vAjusteBc, "vAjusteBCISSQN")),
+                decimalOrNull(childText(valoresNfse, "vCalcAjusteBCISSQN")),
+                primeiroDecimal(childText(vDedRed, "vDR"), childText(valoresNfse, "vCalcDR")),
+                decimalOrNull(childText(child(ibsCbsNfse, "valores"), "vCalcReeRepRes"))),
             decimalOrNull(text(child(valoresDps, "vDescCondIncond"), "vDescIncond")),
             decimalOrNull(childText(valoresNfse, "vBC")),
             decimalOrNull(childText(valoresNfse, "pAliqAplic")),

@@ -20,6 +20,11 @@ import org.junit.jupiter.params.provider.ValueSource;
  * {@code nfse-leiaute-1.01.xml} e {@code nfse-leiaute-1.02.xml} trazem os mesmos dados, cada uma no
  * seu leiaute, e todo campo do DANFSe tem um valor proprio: um caminho errado no leitor, ou dois
  * campos trocados, muda o modelo e o teste falha.
+ *
+ * <p>O total de ajustes do ISSQN e 100,00 nas duas, por caminhos diferentes: no 1.01, 60,00 de
+ * {@code vDR} mais o reembolso de 40,00 ({@code vCalcReeRepRes}, NT 008 v1.02); no 1.02, 100,00 de
+ * {@code vAjusteBCISSQN}, com o reembolso fora ({@code vCalcAjusteBCIBSCBS}, NT 008 v1.03.01). Nos dois,
+ * o reembolso entra nas exclusoes da base do IBS/CBS.
  */
 class LeiautesTest {
 
@@ -55,6 +60,23 @@ class LeiautesTest {
         assertEquals(
             DanfseHtmlRenderer.render(NfseXmlReader.read(xml("nfse-leiaute-1.01.xml")), null),
             DanfseHtmlRenderer.render(NfseXmlReader.read(xml("nfse-leiaute-1.02.xml")), null));
+    }
+
+    /**
+     * O total de ajustes fecha com a base de calculo do ISSQN de cada Anexo I. No v1.01: vBC = vServ -
+     * descIncond - (vDR ou vCalcDR) - BM - vCalcReeRepRes. No v1.02: vBC = vServ - descIncond -
+     * (vAjusteBCISSQN + vCalcAjusteBCISSQN) - BM.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"1.01", "1.02"})
+    void totalDeAjustesFechaComABaseDeCalculoDoIssqn(String leiaute) throws Exception {
+        Danfse d = NfseXmlReader.read(xml("nfse-leiaute-" + leiaute + ".xml"));
+        Danfse.TributacaoMunicipal t = d.tributacaoMunicipal();
+        BigDecimal base = d.valores().valorServico()
+            .subtract(t.descontoIncondicionado())
+            .subtract(t.totalDeducoesReducoes())
+            .subtract(t.calculoBeneficioMunicipal());
+        assertEquals(0, base.compareTo(t.baseCalculo()), "base calculada: " + base);
     }
 
     private static Danfse esperado() {
@@ -124,8 +146,8 @@ class LeiautesTest {
                 "000000000000000000000000000666",
                 "Redução da Base de Cálculo (%)",
                 valor("30.00"),
-                // 100,00 de ajuste do ISSQN + 40,00 de reembolso fora da base do IBS/CBS.
-                valor("140.00"),
+                // 1.01: vDR 60,00 + vCalcReeRepRes 40,00; 1.02: vAjusteBCISSQN 100,00.
+                valor("100.00"),
                 valor("50.00"),
                 valor("820.00"),
                 valor("2.00"),

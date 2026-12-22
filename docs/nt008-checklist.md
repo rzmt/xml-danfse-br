@@ -3,9 +3,10 @@
 Fonte: [NT 008 v1.02, 14/07/2026 (PDF oficial)](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-20260714-v1-02.pdf).
 A API oficial de geração do DANFSe (`adn.nfse.gov.br/danfse`) está **suspensa desde 03/08/2026**.
 
-A versão vigente da NT é a [1.03, de 02/12/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf),
-que muda o modelo impresso. A biblioteca ainda gera o modelo da v1.02; o que falta está
-[no fim deste documento](#nt-008-v103-o-que-falta).
+A versão vigente da NT é a [1.03.01, de 15/12/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-20261215-v-1-03-01.pdf),
+que corrige a fórmula do total de ajustes do ISSQN da [1.03, de 02/12/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf).
+A 1.03 muda o modelo impresso. A biblioteca ainda gera o modelo da v1.02, com a correção da v1.03.01
+nesse total (desde a 0.10.2); o que falta está [no fim deste documento](#nt-008-v103-o-que-falta).
 
 Onde o leiaute 1.02 (NT 009) mudou o caminho de um campo, a tabela traz os dois. O leitor procura o do
 1.02 e, se não achar, o do 1.01.
@@ -105,7 +106,7 @@ A linha única sai quando a nota não traz `trib/tribMun` (opcional no 1.02) ✅
 | Nº Processo Suspensão** | `exigSusp/nProcesso` | ✅ |
 | Benefício Municipal** | `infNFSe/valores/tpBM` | ✅ descrições de `TBMISSQN` (1 a 4) |
 | Cálculo do BM** | `vCalcBM` ou `vRedBCBM` | ✅ |
-| Total Deduções/Reduções** | 1.01: (`vDedRed/vDR` ou `infNFSe/valores/vCalcDR`) + `infNFSe/IBSCBS/valores/vCalcReeRepRes`; 1.02: (`vAjusteBC/vAjusteBCISSQN` ou `infNFSe/valores/vCalcAjusteBCISSQN`) + `infNFSe/IBSCBS/valores/vCalcAjusteBCIBSCBS` | ✅ ¹ |
+| Total Deduções/Reduções** | 1.01: (`vDedRed/vDR` ou `infNFSe/valores/vCalcDR`) + `infNFSe/IBSCBS/valores/vCalcReeRepRes`; 1.02: `vAjusteBC/vAjusteBCISSQN` + `infNFSe/valores/vCalcAjusteBCISSQN` (v1.03.01) | ✅ ¹ |
 | Desconto Incondicionado** | `valores/vDescIncond` | ✅ |
 | BC ISSQN | `infNFSe/valores/vBC` | ✅ |
 | Alíquota Aplicada | `infNFSe/valores/pAliqAplic` | ✅ |
@@ -114,9 +115,13 @@ A linha única sai quando a nota não traz `trib/tribMun` (opcional no 1.02) ✅
 
 (** linha suprimível quando TODOS os campos da linha estão vazios — Nota 5)
 
-¹ A NT 008 usa "ou" entre o valor informado na DPS e o calculado na NFS-e, nas versões 1.02 e 1.03. A NT 009
-(item 2.3) **soma** os dois na base do ISSQN do leiaute 1.02. A biblioteca segue a NT 008, que define o DANFSe:
-numa nota com os dois valores, aparece só o informado na DPS.
+¹ No leiaute 1.02, a v1.03.01 da NT 008 (15/12/2026) soma o ajuste informado na DPS e o calculado na NFS-e e
+deixa de fora o ajuste do IBS/CBS (`vCalcAjusteBCIBSCBS`), como a base de cálculo do ISSQN do Anexo I v1.02:
+`vBC = vServ - descIncond - (vAjusteBCISSQN + vCalcAjusteBCISSQN) - (vRedBCBM ou vCalcBM)`. Pela regra do
+`vCalcAjusteBCISSQN` no mesmo anexo, ele só traz o ajuste por percentual e por documentos, então a soma não conta
+o valor duas vezes. Até a 0.10.1, a biblioteca seguia a v1.03: o informado "ou" o calculado, mais o ajuste do
+IBS/CBS. No 1.01, que a v1.03.01 não cita, continua a fórmula da v1.02, igual à base do Anexo I v1.01: `vDR` "ou"
+`vCalcDR`, mais `vCalcReeRepRes`.
 
 ### Tributação Federal exceto CBS (2.1.9)
 | Campo | XML / regra (v1.02!) | Status |
@@ -179,7 +184,8 @@ publicado em 08/12/2026: chegam com a Release 4 da NT 009, prevista para 24/12/2
 | Prestador: "Reg. Apur. Tributária pelo SN para IBS/CBS" (`regTrib/regApIBSCBSSN`) | ❌ |
 | Serviço: "Código da Atividade do Simples Nacional" (`cServ/cAtvSN`), linha suprimível | ❌ |
 | Bloco "SIMPLES NACIONAL" entre IBS/CBS e Valor Total (`vReceitaBrutaSN`, `totCIBS/gTribSN`), suprimível para não optante | ❌ |
-| Rótulos novos: "Total de Ajustes (Deduções/Reduções)", "Ajustes da Base de Cálculo" e "Base de Cálculo Após Ajustes" | ❌ os valores já seguem a v1.03 |
+| Rótulos novos: "Total de Ajustes (Deduções/Reduções)", "Ajustes da Base de Cálculo" e "Base de Cálculo Após Ajustes" | ❌ os valores já seguem a v1.03.01 |
+| Total de ajustes do ISSQN no 1.02: `vAjusteBCISSQN` + `vCalcAjusteBCISSQN`, sem o ajuste do IBS/CBS (correção da v1.03.01) | ✅ desde a 0.10.2 |
 | Informações Complementares: "Inf. Obra" e "Inf. Imóvel", com CIB ou CEP na falta do código da obra | ❌ |
 | Informações Complementares: abreviar primeiro o `xInfComp` e manter os demais campos por completo | ❌ hoje o corte é no fim do texto |
 | "Valor Líquido da NFS-e + IBS/CBS" igual a `vLiq` quando a nota não traz IBS/CBS | ❌ hoje sai `-` |
